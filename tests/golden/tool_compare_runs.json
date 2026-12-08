@@ -1,0 +1,44 @@
+{
+ "ok": true,
+ "result": {
+  "byLabel": [
+   {
+    "errorPctBaseline": 33.3333,
+    "errorPctCandidate": 33.3333,
+    "label": "GET /api",
+    "p95Baseline": 150.0,
+    "p95Candidate": 150.0,
+    "p95DeltaMs": 0.0,
+    "p95DeltaPct": 0.0,
+    "sampleCountBaseline": 6,
+    "sampleCountCandidate": 6,
+    "status": "stable"
+   },
+   {
+    "errorPctBaseline": 0.0,
+    "errorPctCandidate": 0.0,
+    "label": "POST /login",
+    "p95Baseline": 300.0,
+    "p95Candidate": 300.0,
+    "p95DeltaMs": 0.0,
+    "p95DeltaPct": 0.0,
+    "sampleCountBaseline": 2,
+    "sampleCountCandidate": 2,
+    "status": "stable"
+   }
+  ],
+  "hasRegression": false,
+  "notes": [],
+  "ok": true,
+  "regressedLabels": [],
+  "regressionRule": "p95_candidate > p95_baseline * 1.1 VÀ p95_candidate > p95_baseline + 20.0ms",
+  "total": {
+   "errorPctBaseline": 25.0,
+   "errorPctCandidate": 25.0,
+   "p95Baseline": 300.0,
+   "p95Candidate": 300.0,
+   "throughputBaseline": 0.1304,
+   "throughputCandidate": 0.1304
+  }
+ }
+}

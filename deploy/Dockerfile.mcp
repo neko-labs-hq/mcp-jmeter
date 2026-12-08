@@ -1,0 +1,44 @@
+# syntax=docker/dockerfile:1.7
+#
+# All-in-one MCP server image: JRE + JMeter + mcp-jmeter (stdio).
+# Primary option for users without a local Java/JMeter install:
+#   docker build -f deploy/Dockerfile.mcp -t mcp-jmeter .
+#   docker run -i --rm -v <workdir>:/work mcp-jmeter
+# Configure any MCP client with command = docker run -i ...
+
+FROM --platform=$BUILDPLATFORM golang:1.25-bookworm AS build
+ARG TARGETOS=linux
+ARG TARGETARCH=amd64
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -trimpath -ldflags="-s -w" -o /out/mcp-jmeter ./cmd/mcp-jmeter
+
+FROM eclipse-temurin:17-jre-jammy
+ARG JMETER_VERSION=5.6.3
+# Apache publishes .sha512 for JMeter tarballs; verified at build time.
+ARG JMETER_SHA512=5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl tar \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" \
+       -o /tmp/apache-jmeter.tgz \
+    && echo "${JMETER_SHA512}  /tmp/apache-jmeter.tgz" | sha512sum -c - \
+    && tar -xzf /tmp/apache-jmeter.tgz -C /opt \
+    && rm /tmp/apache-jmeter.tgz \
+    && useradd --system --uid 10001 --create-home --home-dir /home/mcpjmeter mcpjmeter \
+    && mkdir -p /work \
+    && chown -R 10001:10001 "/opt/apache-jmeter-${JMETER_VERSION}" /work /home/mcpjmeter
+
+COPY --from=build /out/mcp-jmeter /usr/local/bin/mcp-jmeter
+RUN chown 10001:10001 /usr/local/bin/mcp-jmeter
+
+USER 10001:10001
+ENV JMETER_BIN=/opt/apache-jmeter-${JMETER_VERSION}/bin/jmeter
+ENV JMETER_MCP_WORKDIR=/work
+# stdio — no ports exposed; the client communicates over stdin/stdout.
+ENTRYPOINT ["/usr/local/bin/mcp-jmeter"]

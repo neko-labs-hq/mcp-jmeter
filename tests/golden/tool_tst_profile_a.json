@@ -1,0 +1,7 @@
+{
+ "ok": true,
+ "result": {
+  "error": "ThroughputProfileError: JTL không có sample nào khớp HTTP sampler đang bật trong JMX: ['GET /'].",
+  "ok": false
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "ok": true,
+ "result": {
+  "byLabel": [
+   {
+    "durationSec": 61.34,
+    "errorCount": 2,
+    "errorPct": 33.3333,
+    "label": "GET /api",
+    "maxResTime": 150,
+    "meanConnectMs": 10.83,
+    "meanLatencyMs": 100.83,
+    "meanResTime": 115.83,
+    "medianResTime": 115.0,
+    "minResTime": 80,
+    "percentiles": {
+     "p50": 115.0,
+     "p99": 150.0
+    },
+    "receivedKBytesPerSec": 0.044,
+    "sampleCount": 6,
+    "sentKBytesPerSec": 0.012,
+    "throughputPerSec": 0.0978
+   },
+   {
+    "durationSec": 5.1,
+    "errorCount": 0,
+    "errorPct": 0.0,
+    "label": "POST /login",
+    "maxResTime": 300,
+    "meanConnectMs": 27.5,
+    "meanLatencyMs": 230.0,
+    "meanResTime": 250.0,
+    "medianResTime": 250.0,
+    "minResTime": 200,
+    "percentiles": {
+     "p50": 250.0,
+     "p99": 300.0
+    },
+    "receivedKBytesPerSec": 0.392,
+    "sampleCount": 2,
+    "sentKBytesPerSec": 0.098,
+    "throughputPerSec": 0.3922
+   }
+  ],
+  "endMs": 1700000061340,
+  "errorCodes": {
+   "404": 1,
+   "500": 1
+  },
+  "maxActiveThreads": 10,
+  "note": "throughputPerSec của mỗi label chia cho khoảng thời gian của riêng label đó, không chia cho tổng thời lượng test.",
+  "ok": true,
+  "percentileAlgorithm": "commons-math3 LEGACY (mặc định của JMeter)",
+  "startMs": 1700000000000,
+  "total": {
+   "durationSec": 61.34,
+   "errorCount": 2,
+   "errorPct": 25.0,
+   "label": "TOTAL",
+   "maxResTime": 300,
+   "meanConnectMs": 15.0,
+   "meanLatencyMs": 133.12,
+   "meanResTime": 149.38,
+   "medianResTime": 130.0,
+   "minResTime": 80,
+   "percentiles": {
+    "p50": 130.0,
+    "p99": 300.0
+   },
+   "receivedKBytesPerSec": 0.077,
+   "sampleCount": 8,
+   "sentKBytesPerSec": 0.02,
+   "throughputPerSec": 0.1304
+  }
+ }
+}

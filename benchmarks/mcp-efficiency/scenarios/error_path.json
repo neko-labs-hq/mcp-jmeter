@@ -1,0 +1,28 @@
+{
+  "name": "error_path",
+  "description": "Failure paths: invalid tool args and missing artifacts must return tool errors, not crashes.",
+  "requires_jmeter": false,
+  "requires_sut": false,
+  "expect_all_error": true,
+  "calls": [
+    {
+      "tool": "create_test_plan",
+      "args": {
+        "file_name": "bench_bad.jmx",
+        "host": "{{host}}",
+        "port": "{{port}}",
+        "protocol": "http",
+        "requests": [
+          {"name": "x", "path": "/", "method": "GET"}
+        ],
+        "logic_controllers": [
+          {"kind": "not-a-kind", "requests": [{"name": "a", "path": "/a", "method": "GET"}]}
+        ]
+      }
+    },
+    {
+      "tool": "analyze_results",
+      "args": {"jtl_file": "{{workdir}}/does-not-exist.jtl"}
+    }
+  ]
+}

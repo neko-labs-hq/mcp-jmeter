@@ -1,0 +1,50 @@
+2026-07-29 12:24:18,493 INFO o.a.j.u.JMeterUtils: Setting Locale to en_US
+2026-07-29 12:24:18,503 INFO o.a.j.JMeter: Loading user properties from: C:\tools\apache-jmeter-5.6.3\bin\user.properties
+2026-07-29 12:24:18,503 INFO o.a.j.JMeter: Loading system properties from: C:\tools\apache-jmeter-5.6.3\bin\system.properties
+2026-07-29 12:24:18,508 INFO o.a.j.JMeter: Copyright (c) 1998-2024 The Apache Software Foundation
+2026-07-29 12:24:18,508 INFO o.a.j.JMeter: Version 5.6.3
+2026-07-29 12:24:18,508 INFO o.a.j.JMeter: java.version=25
+2026-07-29 12:24:18,508 INFO o.a.j.JMeter: java.vm.name=Java HotSpot(TM) 64-Bit Server VM
+2026-07-29 12:24:18,508 INFO o.a.j.JMeter: os.name=Windows 11
+2026-07-29 12:24:18,508 INFO o.a.j.JMeter: os.arch=amd64
+2026-07-29 12:24:18,508 INFO o.a.j.JMeter: os.version=10.0
+2026-07-29 12:24:18,508 INFO o.a.j.JMeter: file.encoding=UTF-8
+2026-07-29 12:24:18,509 INFO o.a.j.JMeter: java.awt.headless=true
+2026-07-29 12:24:18,509 INFO o.a.j.JMeter: Max memory     =8535408640
+2026-07-29 12:24:18,509 INFO o.a.j.JMeter: Available Processors =28
+2026-07-29 12:24:18,516 INFO o.a.j.JMeter: Default Locale=English (United States)
+2026-07-29 12:24:18,516 INFO o.a.j.JMeter: JMeter  Locale=English (United States)
+2026-07-29 12:24:18,517 INFO o.a.j.JMeter: JMeterHome=/opt/apache-jmeter-5.6.3
+2026-07-29 12:24:18,517 INFO o.a.j.JMeter: user.dir  =/work/test-run
+2026-07-29 12:24:18,517 INFO o.a.j.JMeter: PWD       =/work/test-run
+2026-07-29 12:24:18,517 INFO o.a.j.JMeter: IP: 192.0.2.10 Name: jmeter-host FullName: jmeter-host
+2026-07-29 12:24:18,524 INFO o.a.j.s.FileServer: Default base='/work/test-run'
+2026-07-29 12:24:18,525 INFO o.a.j.s.FileServer: Set new base='/work/test-run/probe'
+2026-07-29 12:24:18,671 INFO o.a.j.s.SaveService: Testplan (JMX) version: 2.2. Testlog (JTL) version: 2.2
+2026-07-29 12:24:18,682 INFO o.a.j.s.SaveService: Using SaveService properties version 5.0
+2026-07-29 12:24:18,684 INFO o.a.j.s.SaveService: Using SaveService properties file encoding UTF-8
+2026-07-29 12:24:18,687 INFO o.a.j.s.SaveService: Loading file: /work/test-run/probe/omtg_badprop.jmx
+2026-07-29 12:24:18,719 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/html is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-07-29 12:24:18,719 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xhtml+xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-07-29 12:24:18,719 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-07-29 12:24:18,719 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-07-29 12:24:18,719 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/vnd.wap.wml is org.apache.jmeter.protocol.http.parser.RegexpHTMLParser
+2026-07-29 12:24:18,719 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/css is org.apache.jmeter.protocol.http.parser.CssParser
+2026-07-29 12:24:18,723 INFO o.a.j.JMeter: Creating summariser <summary>
+2026-07-29 12:24:18,733 INFO o.a.j.e.StandardJMeterEngine: Running the test!
+2026-07-29 12:24:18,734 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-07-29 12:24:18,734 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-07-29 12:24:18,737 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must contain the string: '.functions.'
+2026-07-29 12:24:18,737 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must not contain the string: '.gui.'
+2026-07-29 12:24:18,774 INFO o.a.j.JMeter: Running test (1785302658774)
+2026-07-29 12:24:18,785 INFO o.a.j.e.StandardJMeterEngine: Starting ThreadGroup: 1 : OMTG-bad
+2026-07-29 12:24:18,785 INFO o.a.j.e.StandardJMeterEngine: Starting 0 threads for group OMTG-bad.
+2026-07-29 12:24:18,785 INFO o.a.j.e.StandardJMeterEngine: Thread will continue on error
+2026-07-29 12:24:18,785 INFO o.a.j.t.o.OpenModelThreadGroup: Starting OpenModelThreadGroup#1 with schedule 
+2026-07-29 12:24:18,794 INFO o.a.j.e.StandardJMeterEngine: All thread groups have been started
+2026-07-29 12:24:18,795 INFO o.a.j.t.o.OpenModelThreadGroup: Thread starting init
+2026-07-29 12:24:18,795 INFO o.a.j.t.o.OpenModelThreadGroup: Thread schedule finished 60 ms ago
+2026-07-29 12:24:18,795 INFO o.a.j.t.o.OpenModelThreadGroup: There will be no more events, will shutdown the thread pool
+2026-07-29 12:24:18,796 INFO o.a.j.t.o.OpenModelThreadGroup: Thread starting done
+2026-07-29 12:24:18,796 INFO o.a.j.e.StandardJMeterEngine: Notifying test listeners of end of test
+2026-07-29 12:24:18,797 INFO o.a.j.r.Summariser: summary =      0 in 00:00:00 = ******/s Avg:     0 Min: 9223372036854775807 Max: -9223372036854775808 Err:     0 (0.00%)

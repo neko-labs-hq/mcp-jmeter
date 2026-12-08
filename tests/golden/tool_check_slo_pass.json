@@ -1,0 +1,20 @@
+{
+ "ok": true,
+ "result": {
+  "checks": [
+   {
+    "actual": 25.0,
+    "label": "TOTAL",
+    "metric": "errorPct",
+    "operator": "<=",
+    "passed": true,
+    "threshold": 50.0
+   }
+  ],
+  "failedChecks": [],
+  "notes": [],
+  "ok": true,
+  "passed": true,
+  "sampleCount": 8
+ }
+}

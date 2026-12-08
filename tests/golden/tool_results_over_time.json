@@ -1,0 +1,32 @@
+{
+ "ok": true,
+ "result": {
+  "bucketCount": 2,
+  "buckets": [
+   {
+    "bucketStartMs": 1700000000000,
+    "errorCount": 1,
+    "errorPct": 16.6667,
+    "maxActiveThreads": 10,
+    "meanResTime": 157.5,
+    "offsetSec": 0.0,
+    "p95": 300.0,
+    "sampleCount": 6,
+    "throughputPerSec": 0.2
+   },
+   {
+    "bucketStartMs": 1700000060000,
+    "errorCount": 1,
+    "errorPct": 50.0,
+    "maxActiveThreads": 10,
+    "meanResTime": 125.0,
+    "offsetSec": 60.0,
+    "p95": 140.0,
+    "sampleCount": 2,
+    "throughputPerSec": 0.0667
+   }
+  ],
+  "granularitySec": 30,
+  "ok": true
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "ok": true,
+ "result": {
+  "error": "ThroughputProfileError: tolerance_pct phải trong khoảng 0..100.",
+  "ok": false
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "jmx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<jmeterTestPlan version=\"1.2\" properties=\"5.0\" jmeter=\"5.6.3\">\n  <hashTree>\n    <TestPlan guiclass=\"TestPlanGui\" testclass=\"TestPlan\" testname=\"shaping\" enabled=\"true\">\n      <stringProp name=\"TestPlan.comments\">Sinh bởi thruput-jmeter. Sửa tay được, JMeter GUI mở bình thường.</stringProp>\n      <boolProp name=\"TestPlan.functional_mode\">false</boolProp>\n      <boolProp name=\"TestPlan.tearDown_on_shutdown\">true</boolProp>\n      <boolProp name=\"TestPlan.serialize_threadgroups\">false</boolProp>\n      <elementProp name=\"TestPlan.user_defined_variables\" elementType=\"Arguments\" guiclass=\"ArgumentsPanel\" testclass=\"Arguments\" testname=\"User Defined Variables\" enabled=\"true\">\n        <collectionProp name=\"Arguments.arguments\">\n          <elementProp name=\"threads\" elementType=\"Argument\">\n            <stringProp name=\"Argument.name\">threads</stringProp>\n            <stringProp name=\"Argument.value\">20</stringProp>\n            <stringProp name=\"Argument.metadata\">=</stringProp>\n          </elementProp>\n          <elementProp name=\"rampup\" elementType=\"Argument\">\n            <stringProp name=\"Argument.name\">rampup</stringProp>\n            <stringProp name=\"Argument.value\">10</stringProp>\n            <stringProp name=\"Argument.metadata\">=</stringProp>\n          </elementProp>\n          <elementProp name=\"duration\" elementType=\"Argument\">\n            <stringProp name=\"Argument.name\">duration</stringProp>\n            <stringProp name=\"Argument.value\">200</stringProp>\n            <stringProp name=\"Argument.metadata\">=</stringProp>\n          </elementProp>\n        </collectionProp>\n      </elementProp>\n      <stringProp name=\"TestPlan.user_define_classpath\"/>\n    </TestPlan>\n    <hashTree>\n      <ConfigTestElement guiclass=\"HttpDefaultsGui\" testclass=\"ConfigTestElement\" testname=\"HTTP Request Defaults\" enabled=\"true\">\n        <elementProp name=\"HTTPsampler.Arguments\" elementType=\"Arguments\" guiclass=\"HTTPArgumentsPanel\" testclass=\"Arguments\" testname=\"User Defined Variables\" enabled=\"true\">\n          <collectionProp name=\"Arguments.arguments\"/>\n        </elementProp>\n        <stringProp name=\"HTTPSampler.domain\">example.com</stringProp>\n        <stringProp name=\"HTTPSampler.protocol\">https</stringProp>\n        <stringProp name=\"HTTPSampler.port\"/>\n      </ConfigTestElement>\n      <hashTree/>\n      <kg.apc.jmeter.timers.VariableThroughputTimer guiclass=\"kg.apc.jmeter.timers.VariableThroughputTimerGui\" testclass=\"kg.apc.jmeter.timers.VariableThroughputTimer\" testname=\"jp@gc - Throughput Shaping Timer\" enabled=\"true\">\n        <collectionProp name=\"load_profile\">\n          <collectionProp name=\"127179\">\n            <stringProp name=\"49\">1</stringProp>\n            <stringProp name=\"1567\">10</stringProp>\n            <stringProp name=\"1722\">60</stringProp>\n          </collectionProp>\n          <collectionProp name=\"1632942\">\n            <stringProp name=\"1567\">10</stringProp>\n            <stringProp name=\"1567\">10</stringProp>\n            <stringProp name=\"48687\">120</stringProp>\n          </collectionProp>\n        </collectionProp>\n      </kg.apc.jmeter.timers.VariableThroughputTimer>\n      <hashTree/>\n      <ThreadGroup guiclass=\"ThreadGroupGui\" testclass=\"ThreadGroup\" testname=\"Thread Group\" enabled=\"true\">\n        <stringProp name=\"ThreadGroup.on_sample_error\">continue</stringProp>\n        <elementProp name=\"ThreadGroup.main_controller\" elementType=\"LoopController\" guiclass=\"LoopControlPanel\" testclass=\"LoopController\" testname=\"Loop Controller\" enabled=\"true\">\n          <boolProp name=\"LoopController.continue_forever\">false</boolProp>\n          <stringProp name=\"LoopController.loops\">-1</stringProp>\n        </elementProp>\n        <stringProp name=\"ThreadGroup.num_threads\">${__P(threads,20)}</stringProp>\n        <stringProp name=\"ThreadGroup.ramp_time\">${__P(rampup,10)}</stringProp>\n        <boolProp name=\"ThreadGroup.same_user_on_next_iteration\">true</boolProp>\n        <boolProp name=\"ThreadGroup.scheduler\">true</boolProp>\n        <stringProp name=\"ThreadGroup.duration\">${__P(duration,200)}</stringProp>\n        <stringProp name=\"ThreadGroup.delay\">0</stringProp>\n        <boolProp name=\"ThreadGroup.delayedStart\">false</boolProp>\n      </ThreadGroup>\n      <hashTree>\n        <HTTPSamplerProxy guiclass=\"HttpTestSampleGui\" testclass=\"HTTPSamplerProxy\" testname=\"GET /\" enabled=\"true\">\n          <elementProp name=\"HTTPsampler.Arguments\" elementType=\"Arguments\" guiclass=\"HTTPArgumentsPanel\" testclass=\"Arguments\" testname=\"User Defined Variables\" enabled=\"true\">\n            <collectionProp name=\"Arguments.arguments\"/>\n          </elementProp>\n          <stringProp name=\"HTTPSampler.path\">/</stringProp>\n          <stringProp name=\"HTTPSampler.method\">GET</stringProp>\n          <stringProp name=\"HTTPSampler.connect_timeout\">5000</stringProp>\n          <stringProp name=\"HTTPSampler.response_timeout\">30000</stringProp>\n          <boolProp name=\"HTTPSampler.follow_redirects\">true</boolProp>\n          <boolProp name=\"HTTPSampler.auto_redirects\">false</boolProp>\n          <boolProp name=\"HTTPSampler.use_keepalive\">true</boolProp>\n          <boolProp name=\"HTTPSampler.DO_MULTIPART_POST\">false</boolProp>\n        </HTTPSamplerProxy>\n        <hashTree/>\n      </hashTree>\n    </hashTree>\n  </hashTree>\n</jmeterTestPlan>\n",
+ "result": {
+  "derived": {
+   "configuredSamplerCount": 1,
+   "lastThreadStartSec": 9.5,
+   "model": "closed (fixed threads)",
+   "peakThreads": 20,
+   "samplersPerIteration": 1,
+   "threadGapSec": 0.5,
+   "threadGroups": [
+    {
+     "durationSec": 200,
+     "name": "Thread Group",
+     "numThreads": 20,
+     "rampTimeSec": 10,
+     "startupDelaySec": 0,
+     "threadGapSec": 0.5
+    }
+   ],
+   "throughputShaping": {
+    "peakRps": 10,
+    "schedule": [
+     {
+      "durationSec": 60,
+      "endRps": 10,
+      "startRps": 1
+     },
+     {
+      "durationSec": 120,
+      "endRps": 10,
+      "startRps": 10
+     }
+    ],
+    "targetUnit": "sample starts per second",
+    "totalDurationSec": 180
+   }
+  },
+  "ok": true,
+  "path": "WORKDIR\\shaping.jmx",
+  "requiredPlugins": [
+   "jpgc-tst"
+  ],
+  "warnings": [
+   "Throughput Shaping Timer chỉ LÀM CHẬM sample để giữ đường RPS; nó không tạo thêm thread. Nếu concurrency không đủ, RPS thực tế sẽ thấp hơn mục tiêu mà JMeter không báo lỗi. Hãy đối chiếu throughput thực tế sau khi chạy.",
+   "Target của Throughput Shaping Timer là sample starts/giây, không phải business iterations/giây. Một iteration có nhiều HTTP sampler sẽ tiêu thụ nhiều lượt trong cùng profile.",
+   "Throughput shaping kéo dài 180s nhưng các thread group kết thúc ở 200s. Phần dài hơn sẽ không chạy; phần ngắn hơn làm test tiếp tục ngoài profile đã định.",
+   "KHÔNG CÓ ASSERTION NÀO. Cột 'success' trong JTL chỉ phản ánh HTTP status: một API trả 200 kèm body {\"error\":\"...\"} vẫn được đếm là THÀNH CÔNG. Khi đó errorPct ra 0.00% dù 100% giao dịch nghiệp vụ thất bại, và p95 đo được là p95 của response lỗi — thường NHANH hơn response thật, nên báo cáo còn đẹp hơn thực tế. Thêm ít nhất một assertion kiểm nội dung, ví dụ {'kind':'response','field':'body','patterns':['\"status\":\"ok\"']}."
+  ]
+ }
+}

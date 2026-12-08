@@ -1,0 +1,29 @@
+{
+ "ok": true,
+ "result": {
+  "durationSec": 180,
+  "model": "open (arrival rate)",
+  "notes": [
+   "Open Model điều khiển iteration arrivals, không phải tổng số HTTP sampler starts khi một flow có nhiều request.",
+   "JMeter tự tăng thread khi latency tăng; theo dõi RAM của load generator."
+  ],
+  "ok": true,
+  "peakRps": 10,
+  "phaseCount": 2,
+  "profile": [
+   {
+    "distribution": "random",
+    "duration_sec": 60,
+    "end_rps": 10,
+    "start_rps": 0
+   },
+   {
+    "distribution": "even",
+    "duration_sec": 120,
+    "end_rps": 10,
+    "start_rps": 10
+   }
+  ],
+  "schedule": "rate(0/sec) random_arrivals(60 sec) rate(10/sec) even_arrivals(120 sec) rate(10/sec)"
+ }
+}

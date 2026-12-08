@@ -1,0 +1,19 @@
+{
+ "ok": true,
+ "result": {
+  "cycleTimeSec": 0.35,
+  "estimatedSteadyStateSec": 497.1,
+  "lastThreadStartSec": 102.857,
+  "maxAchievableRps": 20.0,
+  "notes": [
+   "cycle_time = (250 + 100) ms = 0.350 s",
+   "threads_min = ceil(20 * 0.350) = 7",
+   "thread_gap = 120 / 7 = 17.143 s",
+   "avg_response_time thường TĂNG theo tải. Chạy thử ở mức nhỏ để lấy số thật rồi tính lại, thay vì dùng số ở tải thấp."
+  ],
+  "ok": true,
+  "rampUpSec": 120,
+  "threadGapSec": 17.1429,
+  "threadsMin": 7
+ }
+}

@@ -1,0 +1,9 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1700000000000,120,GET /api,200,OK,tg 1-1,text,true,,512,128,10,10,http://x/api,100,0,15
+1700000000100,80,GET /api,200,OK,tg 1-2,text,true,,480,128,10,10,http://x/api,60,0,10
+1700000000200,200,POST /login,200,OK,tg 1-3,text,true,,1024,256,10,10,http://x/login,180,0,25
+1700000000500,150,GET /api,500,Server Error,tg 1-4,text,false,assert fail,256,128,10,10,http://x/api,140,0,12
+1700000001000,95,GET /api,200,OK,tg 1-5,text,true,,512,128,10,10,http://x/api,80,0,8
+1700000005000,300,POST /login,200,OK,tg 1-6,text,true,,1024,256,10,10,http://x/login,280,0,30
+1700000061000,110,GET /api,200,OK,tg 1-7,text,true,,512,128,10,10,http://x/api,95,0,11
+1700000061200,140,GET /api,404,Not Found,tg 1-8,text,false,,512,128,10,10,http://x/api,130,0,9

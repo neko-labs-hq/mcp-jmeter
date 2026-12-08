@@ -1,0 +1,27 @@
+{
+  "name": "suite_pipeline",
+  "description": "Compact workflow: create -> run_test_suite (validate+run+analyze+SLO in one call).",
+  "requires_jmeter": true,
+  "requires_sut": true,
+  "calls": [
+    {
+      "tool": "create_test_plan",
+      "args": {
+        "file_name": "bench_suite.jmx",
+        "host": "{{host}}",
+        "port": "{{port}}",
+        "protocol": "http",
+        "num_threads": 2,
+        "ramp_up_sec": 1,
+        "loops": 2,
+        "requests": [
+          {"name": "GET /", "path": "/", "method": "GET"}
+        ]
+      }
+    },
+    {
+      "tool": "run_test_suite",
+      "args": {"jmx_file": "{{jmx}}", "timeout_sec": 300, "max_p95_ms": 5000, "max_error_pct": 100}
+    }
+  ]
+}

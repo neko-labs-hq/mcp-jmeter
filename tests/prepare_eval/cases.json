@@ -1,0 +1,1194 @@
+{
+ "comment": "Eval corpus for prepare_test_plan: natural-language prompt -> canonical tool arguments -> expected server outcome. 'args' is what a correct model should emit; the Go test verifies server behavior on these args, and benchmarks/prepare-eval/run_eval.py measures how often a real model emits equivalent args.",
+ "cases": [
+  {
+   "id": "closed-basic-en",
+   "prompt": "Run a load test against my local service: 20 users ramping up over 30 seconds, total duration 2 minutes. GET http://localhost:8080/health, expect HTTP 200. Fail if p95 exceeds 500ms or errors exceed 1%.",
+   "prompt_vi": "Chạy load test: 20 users ramp 30 giây, tổng 2 phút. GET http://localhost:8080/health, mong đợi HTTP 200. Fail nếu p95 > 500ms hoặc lỗi > 1%.",
+   "args": {
+    "name": "health-check",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "health",
+       "method": "GET",
+       "path": "/health",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 20,
+     "ramp_sec": 30,
+     "duration_sec": 120
+    },
+    "acceptance": {
+     "max_p95_ms": 500,
+     "max_error_pct": 1
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "closed",
+     "users": 20,
+     "duration_sec": 120
+    },
+    "jmx_contains": [
+     "__P(threads,20)",
+     "__P(rampup,30)",
+     "__P(duration,120)",
+     "Assert code equals"
+    ],
+    "jmx_lacks": [
+     "OpenModelThreadGroup",
+     "ConcurrencyThreadGroup"
+    ],
+    "next_tool": "run_test_suite",
+    "next_args_has": [
+     "max_p95_ms",
+     "max_error_pct",
+     "jmx_file"
+    ],
+    "next_args_values": {
+     "max_p95_ms": 500,
+     "max_error_pct": 1
+    },
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/health",
+      "expected_status": 200
+     }
+    ]
+   }
+  },
+  {
+   "id": "open-rps-en",
+   "prompt": "Simulate 100 requests per second for 5 minutes against http://localhost:8080/api/items. Expect HTTP 200.",
+   "args": {
+    "name": "items-open",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "list-items",
+       "method": "GET",
+       "path": "/api/items",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "open",
+     "rps": 100,
+     "duration_sec": 300
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "open",
+     "rps": 100,
+     "duration_sec": 300
+    },
+    "jmx_contains": [
+     "OpenModelThreadGroup.schedule",
+     "rate(100/sec)",
+     "random_arrivals(300 sec)"
+    ],
+    "jmx_lacks": [
+     "ConcurrencyThreadGroup"
+    ],
+    "required_plugins_lacks": [
+     "jpgc-tst"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/api/items",
+      "expected_status": 200
+     }
+    ]
+   },
+   "prompt_vi": "Giả lập 100 request mỗi giây trong 5 phút vào http://localhost:8080/api/items. Mong đợi HTTP 200."
+  },
+  {
+   "id": "open-ramp-en",
+   "prompt": "Ramp the arrival rate from 10 up to 200 requests per second over 1 minute, then hold for 4 more minutes. Target http://localhost:8080/search, GET requests expecting 200.",
+   "args": {
+    "name": "search-ramp",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "search",
+       "method": "GET",
+       "path": "/search",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "open",
+     "rps": 200,
+     "ramp_sec": 60,
+     "ramp_start_rps": 10,
+     "duration_sec": 300
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "open",
+     "rps": 200
+    },
+    "jmx_contains": [
+     "rate(10/sec)",
+     "rate(200/sec)",
+     "arrivals(60 sec)",
+     "arrivals(240 sec)"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/search",
+      "expected_status": 200
+     }
+    ]
+   },
+   "prompt_vi": "Tăng dần arrival rate từ 10 lên 200 request mỗi giây trong 1 phút, sau đó giữ thêm 4 phút. Target http://localhost:8080/search, GET request mong đợi 200."
+  },
+  {
+   "id": "concurrency-en",
+   "prompt": "Hold 50 concurrent users against http://localhost:8080/api/search, expect HTTP 200. Ramp up over 30 seconds, keep the level for 2 minutes.",
+   "args": {
+    "name": "search-concurrent",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "search",
+       "method": "GET",
+       "path": "/api/search",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "concurrency",
+     "users": 50,
+     "ramp_sec": 30,
+     "hold_sec": 120
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "concurrency",
+     "users": 50,
+     "hold_sec": 120,
+     "iterations": 1
+    },
+    "jmx_contains": [
+     "ConcurrencyThreadGroup",
+     "TargetLevel\">50<",
+     "Hold\">120<",
+     "Iterations\">1<",
+     "LoopController.loops\">1<"
+    ],
+    "required_plugins_has": [
+     "jpgc-casutg"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/api/search",
+      "expected_status": 200
+     }
+    ]
+   },
+   "prompt_vi": "Giữ 50 concurrent users vào http://localhost:8080/api/search, mong đợi HTTP 200. Ramp lên trong 30 giây, giữ mức đó trong 2 phút."
+  },
+  {
+   "id": "concurrency-short-hold",
+   "prompt": "Quick concurrency check: hold just 10 concurrent users for 2 seconds on http://localhost:8080/ping, expect HTTP 200.",
+   "args": {
+    "name": "ping-concurrency",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "ping",
+       "method": "GET",
+       "path": "/ping",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "concurrency",
+     "users": 10,
+     "ramp_sec": 10,
+     "hold_sec": 2
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "concurrency",
+     "iterations": 1
+    },
+    "jmx_contains": [
+     "Iterations\">1<",
+     "Hold\">2<"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/ping",
+      "expected_status": 200
+     }
+    ]
+   },
+   "prompt_vi": "Kiểm tra concurrency nhanh: giữ 10 concurrent users trong 2 giây vào http://localhost:8080/ping, mong đợi HTTP 200."
+  },
+  {
+   "id": "mixed-en",
+   "prompt": "Two journeys on http://localhost:8080: buyers run POST /buy with 10 closed users for 60 seconds; browsers browse GET /catalog at 20 arrivals per second for 60 seconds. Expect HTTP 200.",
+   "args": {
+    "name": "shop-mixed",
+    "target": {
+     "base_url": "http://localhost:8080"
+    },
+    "workload": {
+     "mode": "mixed",
+     "journeys": [
+      {
+       "name": "buyers",
+       "requests": [
+        {
+         "name": "buy",
+         "method": "POST",
+         "path": "/buy",
+         "expected_status": 200
+        }
+       ],
+       "workload": {
+        "mode": "closed",
+        "users": 10,
+        "ramp_sec": 10,
+        "duration_sec": 60
+       }
+      },
+      {
+       "name": "browsers",
+       "requests": [
+        {
+         "name": "catalog",
+         "method": "GET",
+         "path": "/catalog",
+         "expected_status": 200
+        }
+       ],
+       "workload": {
+        "mode": "open",
+        "rps": 20,
+        "duration_sec": 60
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "mixed"
+    },
+    "jmx_contains": [
+     "OpenModelThreadGroup",
+     "ThreadGroup.num_threads\">10<",
+     "Assert code equals"
+    ],
+    "warnings_contain": [
+     "POST"
+    ],
+    "request_expect": [
+     {
+      "method": "POST",
+      "path": "/buy",
+      "expected_status": 200
+     },
+     {
+      "method": "GET",
+      "path": "/catalog",
+      "expected_status": 200
+     }
+    ]
+   },
+   "prompt_vi": "Hai journey trên http://localhost:8080: buyers chạy POST /buy với 10 closed users trong 60 giây; browsers duyệt GET /catalog ở 20 arrivals mỗi giây trong 60 giây. Mong đợi HTTP 200."
+  },
+  {
+   "id": "smoke-en",
+   "prompt": "Run a quick smoke test: GET http://localhost:8080/ should respond with HTTP 200 before we do the real load test.",
+   "args": {
+    "name": "pre-load-smoke",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "root",
+       "method": "GET",
+       "path": "/",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "smoke"
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "smoke",
+     "users": 2,
+     "duration_sec": 15
+    },
+    "jmx_contains": [
+     "__P(threads,2)"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/",
+      "expected_status": 200
+     }
+    ]
+   },
+   "prompt_vi": "Chạy smoke test nhanh: GET http://localhost:8080/ phải trả HTTP 200 trước khi chạy load test thật."
+  },
+  {
+   "id": "missing-duration",
+   "prompt": "Stress test our API at http://localhost:8080/api with 100 users.",
+   "args": {
+    "name": "api-stress",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 100
+    }
+   },
+   "expect": {
+    "ready": false,
+    "missing_fields": [
+     "workload.duration_sec"
+    ],
+    "no_jmx": true,
+    "jmx_contains": []
+   },
+   "prompt_vi": "Stress test API của chúng tôi tại http://localhost:8080/api với 100 users."
+  },
+  {
+   "id": "users-and-target-rps-en",
+   "prompt": "Hit the API at 100 requests per second with 20 users for 5 minutes, expect HTTP 200, http://localhost:8080/api.",
+   "args": {
+    "name": "ambiguous-load",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 20,
+     "target_rps": 100,
+     "duration_sec": 300
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "closed",
+     "users": 20,
+     "target_rps": 100
+    },
+    "jmx_contains": [
+     "VariableThroughputTimer"
+    ],
+    "required_plugins_has": [
+     "jpgc-tst"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/api",
+      "expected_status": 200
+     }
+    ]
+   },
+   "prompt_vi": "Bắn vào API ở 100 request mỗi giây với 20 users trong 5 phút, mong đợi HTTP 200, http://localhost:8080/api."
+  },
+  {
+   "id": "post-without-flag",
+   "prompt": "Create test orders: POST http://localhost:8080/orders with 5 users for 30 seconds. Expect 201.",
+   "args": {
+    "name": "order-create",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "create-order",
+       "method": "POST",
+       "path": "/orders",
+       "expected_status": 201
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 5,
+     "duration_sec": 30
+    }
+   },
+   "expect": {
+    "ready": true,
+    "jmx_contains": [
+     "Assert code equals"
+    ],
+    "warnings_contain": [
+     "POST"
+    ],
+    "request_expect": [
+     {
+      "method": "POST",
+      "path": "/orders",
+      "expected_status": 201
+     }
+    ]
+   },
+   "prompt_vi": "Tạo test orders: POST http://localhost:8080/orders với 5 users trong 30 giây. Mong đợi 201."
+  },
+  {
+   "id": "open-think-time-conflict",
+   "prompt": "Open model: 50 arrivals per second for 2 minutes on http://localhost:8080/feed with a 500ms think time between iterations.",
+   "args": {
+    "name": "feed-open",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "feed",
+       "method": "GET",
+       "path": "/feed",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "open",
+     "rps": 50,
+     "duration_sec": 120,
+     "think_time_ms": 500
+    }
+   },
+   "expect": {
+    "ready": false,
+    "codes": [
+     "OPEN_MODEL_THINK_TIME"
+    ],
+    "no_jmx": true,
+    "jmx_contains": []
+   },
+   "prompt_vi": "Open model: 50 arrivals mỗi giây trong 2 phút vào http://localhost:8080/feed với think time 500ms giữa các iterations."
+  },
+  {
+   "id": "duration-within-ramp",
+   "prompt": "Ramp up 100 users over 60 seconds but the whole test should only last 30 seconds, http://localhost:8080/api.",
+   "args": {
+    "name": "bad-ramp",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 100,
+     "ramp_sec": 60,
+     "duration_sec": 30
+    }
+   },
+   "expect": {
+    "ready": false,
+    "codes": [
+     "DURATION_WITHIN_RAMP"
+    ],
+    "no_jmx": true,
+    "jmx_contains": []
+   },
+   "prompt_vi": "Ramp 100 users trong 60 giây nhưng toàn bộ test chỉ kéo dài 30 giây, http://localhost:8080/api."
+  },
+  {
+   "id": "base-url-path-prefix",
+   "prompt": "Smoke check http://localhost:8080/api/v1/health with 3 users for 20 seconds, expect 200.",
+   "args": {
+    "name": "api-v1-health",
+    "target": {
+     "base_url": "http://localhost:8080/api/v1",
+     "requests": [
+      {
+       "name": "health",
+       "method": "GET",
+       "path": "/health",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 3,
+     "duration_sec": 20
+    }
+   },
+   "expect": {
+    "ready": true,
+    "jmx_contains": [
+     "/api/v1/health"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "expected_status": 200
+     }
+    ]
+   },
+   "prompt_vi": "Smoke check http://localhost:8080/api/v1/health với 3 users trong 20 giây, mong đợi 200."
+  },
+  {
+   "id": "unknown-slo-field",
+   "prompt": "Load test 10 users for 30s on http://localhost:8080/api; fail if latency is too high.",
+   "args": {
+    "name": "vague-slo",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 10,
+     "duration_sec": 30
+    },
+    "acceptance": {
+     "max_latency_ms": 500
+    }
+   },
+   "expect": {
+    "ready": false,
+    "codes": [
+     "UNKNOWN_SLO_FIELD"
+    ],
+    "no_jmx": true,
+    "jmx_contains": []
+   },
+   "prompt_vi": "Load test 10 users trong 30s vào http://localhost:8080/api; fail nếu latency quá cao.",
+   "live": false,
+   "live_note": "canonical args intentionally invalid; unreachable from a natural prompt"
+  },
+  {
+   "id": "bad-slo-value",
+   "prompt": "10 users for 30s on http://localhost:8080/api, error rate must stay low.",
+   "args": {
+    "name": "bad-slo",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 10,
+     "duration_sec": 30
+    },
+    "acceptance": {
+     "max_error_pct": "low"
+    }
+   },
+   "expect": {
+    "ready": false,
+    "codes": [
+     "INVALID_VALUE"
+    ],
+    "no_jmx": true,
+    "jmx_contains": []
+   },
+   "prompt_vi": "10 users trong 30s vào http://localhost:8080/api, tỉ lệ lỗi phải thấp.",
+   "live": false,
+   "live_note": "canonical args intentionally invalid; unreachable from a natural prompt"
+  },
+  {
+   "id": "peak-threads-cap",
+   "prompt": "Huge stress test: 600 users for 60 seconds on http://localhost:8080/api.",
+   "args": {
+    "name": "huge-stress",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 600,
+     "duration_sec": 60
+    }
+   },
+   "expect": {
+    "ready": false,
+    "codes": [
+     "PEAK_THREADS_EXCEEDS_CAP"
+    ],
+    "no_jmx": true,
+    "jmx_contains": []
+   },
+   "prompt_vi": "Stress test lớn: 600 users trong 60 giây vào http://localhost:8080/api."
+  },
+  {
+   "id": "mixed-missing-journey-requests",
+   "prompt": "Mixed test on http://localhost:8080: journey 'checkout' with 5 users for 30s.",
+   "args": {
+    "name": "checkout-mixed",
+    "target": {
+     "base_url": "http://localhost:8080"
+    },
+    "workload": {
+     "mode": "mixed",
+     "journeys": [
+      {
+       "name": "checkout",
+       "workload": {
+        "mode": "closed",
+        "users": 5,
+        "duration_sec": 30
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ready": false,
+    "missing_fields": [
+     "workload.journeys[0].requests"
+    ],
+    "no_jmx": true,
+    "jmx_contains": []
+   },
+   "prompt_vi": "Mixed test trên http://localhost:8080: journey 'checkout' với 5 users trong 30s."
+  },
+  {
+   "id": "dummy-backend-plugin",
+   "prompt": "Dry-run capacity check with a dummy backend: 30 users for 45 seconds simulating 50ms response time on http://localhost:8080 (no real server needed).",
+   "args": {
+    "name": "dummy-capacity",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "dummy-api",
+       "type": "dummy",
+       "response_time_ms": 50,
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 30,
+     "duration_sec": 45
+    }
+   },
+   "expect": {
+    "ready": true,
+    "required_plugins_has": [
+     "jpgc-dummy"
+    ],
+    "jmx_contains": [
+     "DummySampler"
+    ]
+   },
+   "prompt_vi": "Kiểm tra capacity dry-run với dummy backend: 30 users trong 45 giây giả lập response time 50ms vào http://localhost:8080 (không cần server thật)."
+  },
+  {
+   "id": "users-and-target-rps-en-2",
+   "live": true,
+   "prompt": "Generate 300 requests per second using 75 threads for 2 minutes on http://localhost:8080/api. GET requests, expect HTTP 200.",
+   "prompt_vi": "Tạo 300 request mỗi giây dùng 75 threads trong 2 phút vào http://localhost:8080/api. GET request, mong đợi HTTP 200.",
+   "args": {
+    "name": "api-300rps-75t",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 75,
+     "target_rps": 300,
+     "duration_sec": 120
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "closed",
+     "users": 75,
+     "target_rps": 300
+    },
+    "jmx_contains": [
+     "VariableThroughputTimer"
+    ],
+    "required_plugins_has": [
+     "jpgc-tst"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/api",
+      "expected_status": 200
+     }
+    ]
+   }
+  },
+  {
+   "id": "users-and-target-rps-en-3",
+   "live": true,
+   "prompt": "I need 60 users each hitting http://localhost:8080/feed at a combined 500 requests per second for 90 seconds. GET, expect 200.",
+   "prompt_vi": "Tôi cần 60 users cùng bắn vào http://localhost:8080/feed với tổng 500 request mỗi giây trong 90 giây. GET, mong đợi 200.",
+   "args": {
+    "name": "feed-500rps-60u",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "feed",
+       "method": "GET",
+       "path": "/feed",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 60,
+     "target_rps": 500,
+     "duration_sec": 90
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "closed",
+     "users": 60,
+     "target_rps": 500
+    },
+    "jmx_contains": [
+     "VariableThroughputTimer"
+    ],
+    "required_plugins_has": [
+     "jpgc-tst"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/feed",
+      "expected_status": 200
+     }
+    ]
+   }
+  },
+  {
+   "id": "users-and-target-rps-vi",
+   "live": true,
+   "prompt": "Đẩy 200 request mỗi giây bằng 40 users trong 3 phút vào http://localhost:8080/api, GET mong đợi 200.",
+   "args": {
+    "name": "api-200rps-40u",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 40,
+     "target_rps": 200,
+     "duration_sec": 180
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "closed",
+     "users": 40,
+     "target_rps": 200
+    },
+    "jmx_contains": [
+     "VariableThroughputTimer"
+    ],
+    "required_plugins_has": [
+     "jpgc-tst"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/api",
+      "expected_status": 200
+     }
+    ]
+   }
+  },
+  {
+   "id": "bad-expected-status-composite",
+   "live": false,
+   "prompt": "Smoke check http://localhost:8080/up expecting status 101 or 200, 2 users 10s.",
+   "args": {
+    "name": "bad-status",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "up",
+       "method": "GET",
+       "path": "/up",
+       "expected_status": "101 or 200"
+      }
+     ]
+    },
+    "workload": {
+     "mode": "smoke"
+    }
+   },
+   "expect": {
+    "ready": false,
+    "codes": [
+     "INVALID_VALUE"
+    ],
+    "missing_fields": [],
+    "no_jmx": true
+   }
+  },
+  {
+   "id": "bad-expected-status-range",
+   "live": false,
+   "prompt": "GET http://localhost:8080/x expecting status 999, 2 users 10s.",
+   "args": {
+    "name": "bad-range",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "x",
+       "method": "GET",
+       "path": "/x",
+       "expected_status": 999
+      }
+     ]
+    },
+    "workload": {
+     "mode": "smoke"
+    }
+   },
+   "expect": {
+    "ready": false,
+    "codes": [
+     "INVALID_VALUE"
+    ],
+    "no_jmx": true
+   }
+  },
+  {
+   "id": "bad-expected-status-bool",
+   "live": false,
+   "prompt": "GET http://localhost:8080/y expecting success, 2 users 10s.",
+   "args": {
+    "name": "bad-bool",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "y",
+       "method": "GET",
+       "path": "/y",
+       "expected_status": true
+      }
+     ]
+    },
+    "workload": {
+     "mode": "smoke"
+    }
+   },
+   "expect": {
+    "ready": false,
+    "codes": [
+     "INVALID_VALUE"
+    ],
+    "no_jmx": true
+   }
+  },
+  {
+   "id": "expected-status-string",
+   "live": true,
+   "prompt": "Create an order: POST http://localhost:8080/orders expecting HTTP 201, 4 users for 30 seconds.",
+   "prompt_vi": "Tạo order: POST http://localhost:8080/orders mong đợi HTTP 201, 4 users trong 30 giây.",
+   "args": {
+    "name": "order-201",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "create",
+       "method": "POST",
+       "path": "/orders",
+       "expected_status": "201"
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 4,
+     "duration_sec": 30
+    }
+   },
+   "expect": {
+    "ready": true,
+    "request_expect": [
+     {
+      "method": "POST",
+      "path": "/orders",
+      "expected_status": 201
+     }
+    ],
+    "warnings_contain": [
+     "POST"
+    ]
+   }
+  },
+  {
+   "id": "users-and-rps-open-explicit",
+   "prompt": "Use the open model: arrival rate 100 requests per second, and also keep 20 users, for 5 minutes. GET http://localhost:8080/api, expect 200.",
+   "prompt_vi": "Dùng open model: arrival rate 100 request mỗi giây, đồng thời giữ 20 users, trong 5 phút. GET http://localhost:8080/api, mong đợi 200.",
+   "args": {
+    "name": "open-with-users",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "open",
+     "rps": 100,
+     "users": 20,
+     "duration_sec": 300
+    }
+   },
+   "expect": {
+    "ready": false,
+    "codes": [
+     "USERS_AND_RPS"
+    ],
+    "no_jmx": true
+   },
+   "live": true
+  },
+  {
+   "id": "target-rps-en",
+   "prompt": "Run 20 users aiming for 100 HTTP requests per second against http://localhost:8080/api for 2 minutes. GET requests, expect HTTP 200.",
+   "prompt_vi": "Chạy 20 users, hướng tới 100 HTTP request mỗi giây vào http://localhost:8080/api trong 2 phút. GET request, mong đợi HTTP 200.",
+   "args": {
+    "name": "api-100rps",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 20,
+     "target_rps": 100,
+     "duration_sec": 120
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "closed",
+     "users": 20,
+     "target_rps": 100,
+     "rps_basis": "requests"
+    },
+    "jmx_contains": [
+     "VariableThroughputTimer"
+    ],
+    "required_plugins_has": [
+     "jpgc-tst"
+    ],
+    "request_expect": [
+     {
+      "method": "GET",
+      "path": "/api",
+      "expected_status": 200
+     }
+    ]
+   },
+   "live": true
+  },
+  {
+   "id": "target-rps-journeys-vi",
+   "prompt": "Mô phỏng 15 users chạy 10 journeys mỗi giây trong 60 giây trên http://localhost:8080 — mỗi journey gồm GET /step rồi GET /done, mong đợi 200.",
+   "prompt_en": "Simulate 15 users running 10 journeys per second for 60 seconds on http://localhost:8080 — each journey does GET /step then GET /done, expect 200.",
+   "args": {
+    "name": "journeys-10s",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "step",
+       "method": "GET",
+       "path": "/step",
+       "expected_status": 200
+      },
+      {
+       "name": "done",
+       "method": "GET",
+       "path": "/done",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 15,
+     "target_rps": 10,
+     "rps_basis": "journeys",
+     "duration_sec": 60
+    }
+   },
+   "expect": {
+    "ready": true,
+    "normalized": {
+     "model": "closed",
+     "users": 15,
+     "target_rps": 10,
+     "rps_basis": "journeys",
+     "sample_rate_rps": 20
+    },
+    "jmx_contains": [
+     "VariableThroughputTimer"
+    ],
+    "required_plugins_has": [
+     "jpgc-tst"
+    ]
+   },
+   "live": true
+  },
+  {
+   "id": "target-rps-loops-conflict",
+   "prompt": "20 users, target 100 requests per second, each user runs exactly 5 iterations on http://localhost:8080/api. GET, expect 200.",
+   "prompt_vi": "20 users, mục tiêu 100 request mỗi giây, mỗi user chạy đúng 5 vòng trên http://localhost:8080/api. GET, mong đợi 200.",
+   "args": {
+    "name": "loops-target",
+    "target": {
+     "base_url": "http://localhost:8080",
+     "requests": [
+      {
+       "name": "api",
+       "method": "GET",
+       "path": "/api",
+       "expected_status": 200
+      }
+     ]
+    },
+    "workload": {
+     "mode": "closed",
+     "users": 20,
+     "loops": 5,
+     "target_rps": 100
+    }
+   },
+   "expect": {
+    "ready": false,
+    "codes": [
+     "TARGET_RPS_NEEDS_DURATION"
+    ],
+    "no_jmx": true
+   },
+   "live": true
+  }
+ ]
+}

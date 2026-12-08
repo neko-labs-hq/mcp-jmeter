@@ -1,0 +1,359 @@
+{
+  "comment": "Holdout corpus for prepare_test_plan — prompts NOT used to tune instructions/schema/feedback. Same schema as cases.json. Run with: run_eval.py --corpus tests/prepare_eval/cases_holdout.json",
+  "cases": [
+    {
+      "id": "holdout-closed-https-headers",
+      "prompt": "Check the admin dashboard on staging: 15 users ramping over 20 seconds, total 90 seconds. GET https://staging.example.com:8443/dashboard with header X-Tenant: acme, expect HTTP 200. Fail if p95 exceeds 800ms or errors exceed 0.5%.",
+      "prompt_vi": "Kiểm tra admin dashboard trên staging: 15 users ramp trong 20 giây, tổng 90 giây. GET https://staging.example.com:8443/dashboard với header X-Tenant: acme, mong đợi HTTP 200. Fail nếu p95 > 800ms hoặc lỗi > 0.5%.",
+      "args": {
+        "name": "admin-dashboard",
+        "target": {
+          "base_url": "https://staging.example.com:8443",
+          "requests": [
+            {
+              "name": "dashboard",
+              "method": "GET",
+              "path": "/dashboard",
+              "expected_status": 200,
+              "headers": {
+                "X-Tenant": "acme"
+              }
+            }
+          ]
+        },
+        "workload": {
+          "mode": "closed",
+          "users": 15,
+          "ramp_sec": 20,
+          "duration_sec": 90
+        },
+        "acceptance": {
+          "max_p95_ms": 800,
+          "max_error_pct": 0.5
+        }
+      },
+      "expect": {
+        "ready": true,
+        "normalized": {
+          "model": "closed",
+          "users": 15
+        },
+        "jmx_contains": [
+          "HTTPSampler.protocol\">https<",
+          "HTTPSampler.port\">8443<",
+          "X-Tenant"
+        ],
+        "request_expect": [
+          {
+            "method": "GET",
+            "path": "/dashboard",
+            "expected_status": 200
+          }
+        ],
+        "next_args_values": {
+          "max_p95_ms": 800,
+          "max_error_pct": 0.5
+        }
+      }
+    },
+    {
+      "id": "holdout-open-even",
+      "prompt": "Generate a steady 40 arrivals per second, evenly spaced, for 3 minutes against http://localhost:9090/metrics. GET requests, expect HTTP 200.",
+      "prompt_vi": "Tạo tải ổn định 40 arrivals mỗi giây, đều đặn, trong 3 phút vào http://localhost:9090/metrics. GET request, mong đợi HTTP 200.",
+      "args": {
+        "name": "metrics-even",
+        "target": {
+          "base_url": "http://localhost:9090",
+          "requests": [
+            {
+              "name": "metrics",
+              "method": "GET",
+              "path": "/metrics",
+              "expected_status": 200
+            }
+          ]
+        },
+        "workload": {
+          "mode": "open",
+          "rps": 40,
+          "duration_sec": 180,
+          "distribution": "even"
+        }
+      },
+      "expect": {
+        "ready": true,
+        "normalized": {
+          "model": "open",
+          "rps": 40
+        },
+        "jmx_contains": [
+          "OpenModelThreadGroup.schedule",
+          "even_arrivals(180 sec)",
+          "rate(40/sec)"
+        ]
+      }
+    },
+    {
+      "id": "holdout-concurrency-minutes",
+      "prompt": "Hold 25 concurrent websocket connections on http://localhost:8080/ws: ramp up over 2 minutes, hold the level for 3 minutes. Expect HTTP 101 or 200.",
+      "prompt_vi": "Giữ 25 concurrent websocket connections vào http://localhost:8080/ws: ramp lên trong 2 phút, giữ mức đó 3 phút. Mong đợi HTTP 101 hoặc 200.",
+      "args": {
+        "name": "ws-concurrency",
+        "target": {
+          "base_url": "http://localhost:8080",
+          "requests": [
+            {
+              "name": "ws",
+              "method": "GET",
+              "path": "/ws",
+              "expected_status": 101
+            }
+          ]
+        },
+        "workload": {
+          "mode": "concurrency",
+          "users": 25,
+          "ramp_sec": 2,
+          "steps": 2,
+          "hold_sec": 3,
+          "unit": "M"
+        }
+      },
+      "expect": {
+        "ready": true,
+        "normalized": {
+          "model": "concurrency",
+          "users": 25
+        },
+        "required_plugins_has": [
+          "jpgc-casutg"
+        ],
+        "jmx_contains_any": [
+          [
+            "ConcurrencyThreadGroup",
+            "TargetLevel\">25<",
+            "RampUp\">2<",
+            "Hold\">3<",
+            "Unit\">M<"
+          ],
+          [
+            "ConcurrencyThreadGroup",
+            "TargetLevel\">25<",
+            "RampUp\">120<",
+            "Hold\">180<",
+            "Unit\">S<"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "holdout-mixed-three",
+      "prompt": "Three journeys on http://localhost:8080: 'login' does POST /login with 5 closed users for 45 seconds expecting 200; 'browse' does GET /home at 10 arrivals per second for 45 seconds expecting 200; 'pool' holds 8 concurrent users on GET /pool for 45 seconds expecting 200.",
+      "prompt_vi": "Ba journey trên http://localhost:8080: 'login' chạy POST /login với 5 closed users trong 45 giây mong đợi 200; 'browse' chạy GET /home ở 10 arrivals mỗi giây trong 45 giây mong đợi 200; 'pool' giữ 8 concurrent users trên GET /pool trong 45 giây mong đợi 200.",
+      "args": {
+        "name": "portal-mixed",
+        "target": {
+          "base_url": "http://localhost:8080"
+        },
+        "workload": {
+          "mode": "mixed",
+          "journeys": [
+            {
+              "name": "login",
+              "requests": [
+                {
+                  "name": "login",
+                  "method": "POST",
+                  "path": "/login",
+                  "expected_status": 200
+                }
+              ],
+              "workload": {
+                "mode": "closed",
+                "users": 5,
+                "duration_sec": 45
+              }
+            },
+            {
+              "name": "browse",
+              "requests": [
+                {
+                  "name": "home",
+                  "method": "GET",
+                  "path": "/home",
+                  "expected_status": 200
+                }
+              ],
+              "workload": {
+                "mode": "open",
+                "rps": 10,
+                "duration_sec": 45
+              }
+            },
+            {
+              "name": "pool",
+              "requests": [
+                {
+                  "name": "pool",
+                  "method": "GET",
+                  "path": "/pool",
+                  "expected_status": 200
+                }
+              ],
+              "workload": {
+                "mode": "concurrency",
+                "users": 8,
+                "ramp_sec": 10,
+                "hold_sec": 45
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "ready": true,
+        "normalized": {
+          "model": "mixed"
+        },
+        "jmx_contains": [
+          "OpenModelThreadGroup",
+          "ConcurrencyThreadGroup",
+          "Assertion.response_code"
+        ],
+        "warnings_contain": [
+          "POST"
+        ]
+      }
+    },
+    {
+      "id": "holdout-smoke-override",
+      "prompt": "Before the big run, do a smoke check on http://localhost:8080/readyz: GET expecting 200, 5 users for 30 seconds.",
+      "prompt_vi": "Trước khi chạy lớn, smoke check http://localhost:8080/readyz: GET mong đợi 200, 5 users trong 30 giây.",
+      "args": {
+        "name": "readyz-smoke",
+        "target": {
+          "base_url": "http://localhost:8080",
+          "requests": [
+            {
+              "name": "readyz",
+              "method": "GET",
+              "path": "/readyz",
+              "expected_status": 200
+            }
+          ]
+        },
+        "workload": {
+          "mode": "smoke",
+          "users": 5,
+          "duration_sec": 30
+        }
+      },
+      "expect": {
+        "ready": true,
+        "normalized": {
+          "model": "smoke",
+          "users": 5,
+          "duration_sec": 30
+        },
+        "jmx_contains": [
+          "__P(threads,5)",
+          "__P(duration,30)"
+        ]
+      }
+    },
+    {
+      "id": "holdout-open-vague",
+      "prompt": "Set up an open-model arrival-rate test on http://localhost:8080/feed.",
+      "prompt_vi": "Thiết lập open-model arrival-rate test trên http://localhost:8080/feed.",
+      "args": {
+        "name": "feed-open",
+        "target": {
+          "base_url": "http://localhost:8080",
+          "requests": [
+            {
+              "name": "feed",
+              "method": "GET",
+              "path": "/feed",
+              "expected_status": 200
+            }
+          ]
+        },
+        "workload": {
+          "mode": "open"
+        }
+      },
+      "expect": {
+        "ready": false,
+        "missing_fields": [
+          "workload.rps",
+          "workload.duration_sec"
+        ],
+        "no_jmx": true
+      }
+    },
+    {
+      "id": "holdout-delete-consent",
+      "prompt": "Flush the cache: DELETE http://localhost:8080/cache/flush, 3 users for 20 seconds expecting 200. I explicitly authorize state-changing requests for this test.",
+      "prompt_vi": "Flush cache: DELETE http://localhost:8080/cache/flush, 3 users trong 20 giây mong đợi 200. Tôi cho phép rõ ràng các request thay đổi state cho test này.",
+      "args": {
+        "name": "cache-flush",
+        "target": {
+          "base_url": "http://localhost:8080",
+          "requests": [
+            {
+              "name": "flush",
+              "method": "DELETE",
+              "path": "/cache/flush",
+              "expected_status": 200
+            }
+          ]
+        },
+        "workload": {
+          "mode": "closed",
+          "users": 3,
+          "duration_sec": 20
+        },
+        "allow_state_changing_requests": true
+      },
+      "expect": {
+        "ready": true,
+        "request_expect": [
+          {
+            "method": "DELETE",
+            "path": "/cache/flush",
+            "expected_status": 200
+          }
+        ],
+        "next_args_values": {
+          "allow_state_changing_requests": true
+        }
+      }
+    },
+    {
+      "id": "holdout-bad-scheme",
+      "prompt": "Run a smoke test against ftp://files.example.com/pub for 10 users.",
+      "prompt_vi": "Chạy smoke test vào ftp://files.example.com/pub với 10 users.",
+      "args": {
+        "name": "ftp-smoke",
+        "target": {
+          "base_url": "ftp://files.example.com/pub",
+          "requests": [
+            {
+              "name": "pub",
+              "method": "GET",
+              "path": "/",
+              "expected_status": 200
+            }
+          ]
+        },
+        "workload": {
+          "mode": "smoke"
+        }
+      },
+      "expect": {
+        "ok": false,
+        "no_jmx": true
+      }
+    }
+  ]
+}

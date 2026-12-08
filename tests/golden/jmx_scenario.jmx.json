@@ -1,0 +1,43 @@
+{
+ "jmx": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<jmeterTestPlan version=\"1.2\" properties=\"5.0\" jmeter=\"5.6.3\">\n  <hashTree>\n    <TestPlan guiclass=\"TestPlanGui\" testclass=\"TestPlan\" testname=\"scenario\" enabled=\"true\">\n      <stringProp name=\"TestPlan.comments\">Sinh bởi thruput-jmeter. Sửa tay được, JMeter GUI mở bình thường.</stringProp>\n      <boolProp name=\"TestPlan.functional_mode\">false</boolProp>\n      <boolProp name=\"TestPlan.tearDown_on_shutdown\">true</boolProp>\n      <boolProp name=\"TestPlan.serialize_threadgroups\">false</boolProp>\n      <elementProp name=\"TestPlan.user_defined_variables\" elementType=\"Arguments\" guiclass=\"ArgumentsPanel\" testclass=\"Arguments\" testname=\"User Defined Variables\" enabled=\"true\">\n        <collectionProp name=\"Arguments.arguments\"/>\n      </elementProp>\n      <stringProp name=\"TestPlan.user_define_classpath\"/>\n    </TestPlan>\n    <hashTree>\n      <ConfigTestElement guiclass=\"HttpDefaultsGui\" testclass=\"ConfigTestElement\" testname=\"HTTP Request Defaults\" enabled=\"true\">\n        <elementProp name=\"HTTPsampler.Arguments\" elementType=\"Arguments\" guiclass=\"HTTPArgumentsPanel\" testclass=\"Arguments\" testname=\"User Defined Variables\" enabled=\"true\">\n          <collectionProp name=\"Arguments.arguments\"/>\n        </elementProp>\n        <stringProp name=\"HTTPSampler.domain\">example.com</stringProp>\n        <stringProp name=\"HTTPSampler.protocol\">https</stringProp>\n        <stringProp name=\"HTTPSampler.port\"/>\n      </ConfigTestElement>\n      <hashTree/>\n      <ThreadGroup guiclass=\"ThreadGroupGui\" testclass=\"ThreadGroup\" testname=\"closed\" enabled=\"true\">\n        <stringProp name=\"ThreadGroup.on_sample_error\">continue</stringProp>\n        <elementProp name=\"ThreadGroup.main_controller\" elementType=\"LoopController\" guiclass=\"LoopControlPanel\" testclass=\"LoopController\" testname=\"Loop Controller\" enabled=\"true\">\n          <boolProp name=\"LoopController.continue_forever\">false</boolProp>\n          <stringProp name=\"LoopController.loops\">2</stringProp>\n        </elementProp>\n        <stringProp name=\"ThreadGroup.num_threads\">3</stringProp>\n        <stringProp name=\"ThreadGroup.ramp_time\">5</stringProp>\n        <boolProp name=\"ThreadGroup.same_user_on_next_iteration\">true</boolProp>\n        <boolProp name=\"ThreadGroup.scheduler\">false</boolProp>\n        <stringProp name=\"ThreadGroup.duration\"/>\n        <stringProp name=\"ThreadGroup.delay\">0</stringProp>\n        <boolProp name=\"ThreadGroup.delayedStart\">false</boolProp>\n      </ThreadGroup>\n      <hashTree>\n        <HTTPSamplerProxy guiclass=\"HttpTestSampleGui\" testclass=\"HTTPSamplerProxy\" testname=\"GET /c\" enabled=\"true\">\n          <elementProp name=\"HTTPsampler.Arguments\" elementType=\"Arguments\" guiclass=\"HTTPArgumentsPanel\" testclass=\"Arguments\" testname=\"User Defined Variables\" enabled=\"true\">\n            <collectionProp name=\"Arguments.arguments\"/>\n          </elementProp>\n          <stringProp name=\"HTTPSampler.path\">/c</stringProp>\n          <stringProp name=\"HTTPSampler.method\">GET</stringProp>\n          <stringProp name=\"HTTPSampler.connect_timeout\">5000</stringProp>\n          <stringProp name=\"HTTPSampler.response_timeout\">30000</stringProp>\n          <boolProp name=\"HTTPSampler.follow_redirects\">true</boolProp>\n          <boolProp name=\"HTTPSampler.auto_redirects\">false</boolProp>\n          <boolProp name=\"HTTPSampler.use_keepalive\">true</boolProp>\n          <boolProp name=\"HTTPSampler.DO_MULTIPART_POST\">false</boolProp>\n        </HTTPSamplerProxy>\n        <hashTree/>\n      </hashTree>\n      <OpenModelThreadGroup guiclass=\"OpenModelThreadGroupGui\" testclass=\"OpenModelThreadGroup\" testname=\"open\" enabled=\"true\">\n        <stringProp name=\"ThreadGroup.on_sample_error\">continue</stringProp>\n        <elementProp name=\"ThreadGroup.main_controller\" elementType=\"LoopController\" guiclass=\"LoopControlPanel\" testclass=\"LoopController\" testname=\"Loop Controller\" enabled=\"true\">\n          <intProp name=\"LoopController.loops\">1</intProp>\n          <boolProp name=\"LoopController.continue_forever\">false</boolProp>\n        </elementProp>\n        <stringProp name=\"OpenModelThreadGroup.schedule\">rate(0/sec) random_arrivals(30 sec) rate(5/sec) random_arrivals(60 sec) rate(0/sec)</stringProp>\n        <stringProp name=\"OpenModelThreadGroup.random_seed\">0</stringProp>\n      </OpenModelThreadGroup>\n      <hashTree>\n        <HTTPSamplerProxy guiclass=\"HttpTestSampleGui\" testclass=\"HTTPSamplerProxy\" testname=\"GET /o\" enabled=\"true\">\n          <elementProp name=\"HTTPsampler.Arguments\" elementType=\"Arguments\" guiclass=\"HTTPArgumentsPanel\" testclass=\"Arguments\" testname=\"User Defined Variables\" enabled=\"true\">\n            <collectionProp name=\"Arguments.arguments\"/>\n          </elementProp>\n          <stringProp name=\"HTTPSampler.path\">/o</stringProp>\n          <stringProp name=\"HTTPSampler.method\">GET</stringProp>\n          <stringProp name=\"HTTPSampler.connect_timeout\">5000</stringProp>\n          <stringProp name=\"HTTPSampler.response_timeout\">30000</stringProp>\n          <boolProp name=\"HTTPSampler.follow_redirects\">true</boolProp>\n          <boolProp name=\"HTTPSampler.auto_redirects\">false</boolProp>\n          <boolProp name=\"HTTPSampler.use_keepalive\">true</boolProp>\n          <boolProp name=\"HTTPSampler.DO_MULTIPART_POST\">false</boolProp>\n        </HTTPSamplerProxy>\n        <hashTree/>\n      </hashTree>\n    </hashTree>\n  </hashTree>\n</jmeterTestPlan>\n",
+ "result": {
+  "derived": {
+   "closedPeakThreads": 3,
+   "configuredSamplerCount": 2,
+   "model": "mixed",
+   "openConcurrencyIsDynamic": true,
+   "scenarioGroupCount": 2,
+   "scenarioGroups": [
+    {
+     "configuredSamplerCount": 1,
+     "durationSec": null,
+     "lastThreadStartSec": 3.3333,
+     "loops": 2,
+     "model": "closed",
+     "name": "closed",
+     "numThreads": 3,
+     "rampTimeSec": 5,
+     "samplersPerIteration": 1,
+     "startupDelaySec": 0,
+     "threadGapSec": 1.6667,
+     "totalSamples": 6
+    },
+    {
+     "configuredSamplerCount": 1,
+     "model": "open",
+     "name": "open",
+     "samplersPerIteration": 1,
+     "schedule": "rate(0/sec) random_arrivals(30 sec) rate(5/sec) random_arrivals(60 sec) rate(0/sec)"
+    }
+   ]
+  },
+  "ok": true,
+  "path": "WORKDIR\\scenario.jmx",
+  "requiredPlugins": [],
+  "warnings": [
+   "Scenario 'closed': KHÔNG CÓ ASSERTION; HTTP 200 chứa business error vẫn bị tính là thành công.",
+   "Scenario 'open': Open Model tự tăng số thread để giữ arrival rate; theo dõi RAM của máy chạy JMeter khi hệ thống đích chậm.",
+   "Scenario 'open': KHÔNG CÓ ASSERTION; HTTP 200 chứa business error vẫn bị tính là thành công."
+  ]
+ }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@neko-labs-hq/mcp-jmeter-{{PLATFORM}}",
+  "version": "{{VERSION}}",
+  "description": "Native mcp-jmeter binary for {{PLATFORM}} ({{OS}}/{{CPU}}). Installed automatically as an optional dependency of @neko-labs-hq/mcp-jmeter — do not install directly unless npm missed it.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neko-labs-hq/mcp-jmeter.git"
+  },
+  "homepage": "https://github.com/neko-labs-hq/mcp-jmeter#readme",
+  "bugs": "https://github.com/neko-labs-hq/mcp-jmeter/issues",
+  "author": "neko-labs-hq",
+  "os": [
+    "{{OS}}"
+  ],
+  "cpu": [
+    "{{CPU}}"
+  ],
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "binary": {
+    "name": "{{BIN_NAME}}",
+    "checksum": "sha256:{{CHECKSUM}}"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

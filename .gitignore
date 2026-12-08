@@ -1,0 +1,59 @@
+# Local run artifacts — machine-specific outputs, never commit.
+jmeter_workspace/
+*_workspace/
+.probe/
+*.jtl
+!testdata/*.jtl
+!tests/fixtures/*.jtl
+*.jmx.bak
+jmeter.log
+*.log
+!tests/fixtures/*.log
+*_report/
+artifacts/
+reports/
+
+# Python (benchmark scripts use stdlib; ignore caches/venvs)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Local reference checkouts (read-only, not part of this package)
+reference/
+
+# npm distribution output (assembled by npm/build-packages.sh)
+npm-dist/
+
+# Local environment overrides
+.env
+
+# Go
+/bin/
+/mcp-jmeter
+*.exe
+*.dll
+*.so
+
+# Local Docker pilot credentials
+deploy/credentials.json
+
+# Runtime state
+*.sqlite
+*.db
+*.ndjson
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# MCP efficiency benchmark — local outputs, never commit
+benchmarks/mcp-efficiency/results/*.json
+!benchmarks/mcp-efficiency/results/example.json
+benchmarks/mcp-efficiency/.runs/
+benchmarks/prepare-eval/results/**/*.json

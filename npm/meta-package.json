@@ -1,0 +1,38 @@
+{
+  "name": "@neko-labs-hq/mcp-jmeter",
+  "version": "{{VERSION}}",
+  "description": "MCP (Model Context Protocol) server for Apache JMeter: JMX plan generation, non-GUI execution, JTL analysis, and distributed worker orchestration. Native binary distribution.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neko-labs-hq/mcp-jmeter.git"
+  },
+  "homepage": "https://github.com/neko-labs-hq/mcp-jmeter#readme",
+  "bugs": "https://github.com/neko-labs-hq/mcp-jmeter/issues",
+  "author": "neko-labs-hq",
+  "bin": {
+    "mcp-jmeter": "bin/mcp-jmeter.js"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "optionalDependencies": {
+    "@neko-labs-hq/mcp-jmeter-darwin-arm64": "{{VERSION}}",
+    "@neko-labs-hq/mcp-jmeter-darwin-x64": "{{VERSION}}",
+    "@neko-labs-hq/mcp-jmeter-linux-arm64": "{{VERSION}}",
+    "@neko-labs-hq/mcp-jmeter-linux-x64": "{{VERSION}}",
+    "@neko-labs-hq/mcp-jmeter-win32-x64": "{{VERSION}}"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "jmeter",
+    "mcp",
+    "load-testing",
+    "performance",
+    "model-context-protocol"
+  ]
+}

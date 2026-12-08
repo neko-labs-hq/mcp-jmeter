@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testResults version="1.2">
+<httpSample t="15" it="0" lt="14" ct="10" ts="1785315931764" s="true" lb="ShouldPass" rc="200" rm="OK" tn="TG 1-1" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_body</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_code</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_size</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<httpSample t="2" it="0" lt="2" ct="1" ts="1785315931785" s="false" lb="ShouldFail" rc="200" rm="OK" tn="TG 1-1" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_fail_body</name>
+    <failure>true</failure>
+    <error>false</error>
+    <failureMessage>Test failed: text expected to contain /THIS_STRING_IS_ABSENT/</failureMessage>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<httpSample t="2" it="0" lt="2" ct="1" ts="1785315931787" s="true" lb="ShouldPassNegate" rc="200" rm="OK" tn="TG 1-1" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_negate</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<sample t="19" it="32" lt="18" ct="12" ts="1785315931738" s="false" lb="TX_Flow" rc="" rm="Number of samples in transaction : 3, number of failing samples : 1" tn="TG 1-1" dt="" by="606" sby="366" ng="1" na="1"/>
+<httpSample t="1" it="0" lt="1" ct="0" ts="1785315931790" s="true" lb="ShouldPass" rc="200" rm="OK" tn="TG 1-1" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_body</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_code</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_size</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<httpSample t="2" it="0" lt="1" ct="1" ts="1785315931791" s="false" lb="ShouldFail" rc="200" rm="OK" tn="TG 1-1" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_fail_body</name>
+    <failure>true</failure>
+    <error>false</error>
+    <failureMessage>Test failed: text expected to contain /THIS_STRING_IS_ABSENT/</failureMessage>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<httpSample t="1" it="0" lt="1" ct="1" ts="1785315931793" s="true" lb="ShouldPassNegate" rc="200" rm="OK" tn="TG 1-1" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_negate</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<sample t="4" it="1" lt="3" ct="2" ts="1785315931790" s="false" lb="TX_Flow" rc="" rm="Number of samples in transaction : 3, number of failing samples : 1" tn="TG 1-1" dt="" by="606" sby="366" ng="1" na="1"/>
+<httpSample t="2" it="0" lt="2" ct="1" ts="1785315932227" s="true" lb="ShouldPass" rc="200" rm="OK" tn="TG 1-2" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_body</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_code</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_size</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<httpSample t="2" it="0" lt="2" ct="1" ts="1785315932230" s="false" lb="ShouldFail" rc="200" rm="OK" tn="TG 1-2" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_fail_body</name>
+    <failure>true</failure>
+    <error>false</error>
+    <failureMessage>Test failed: text expected to contain /THIS_STRING_IS_ABSENT/</failureMessage>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<httpSample t="3" it="0" lt="3" ct="2" ts="1785315932233" s="true" lb="ShouldPassNegate" rc="200" rm="OK" tn="TG 1-2" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_negate</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<sample t="7" it="3" lt="7" ct="4" ts="1785315932226" s="false" lb="TX_Flow" rc="" rm="Number of samples in transaction : 3, number of failing samples : 1" tn="TG 1-2" dt="" by="606" sby="366" ng="1" na="1"/>
+<httpSample t="2" it="0" lt="2" ct="1" ts="1785315932237" s="true" lb="ShouldPass" rc="200" rm="OK" tn="TG 1-2" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_body</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_code</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_size</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<httpSample t="1" it="0" lt="1" ct="1" ts="1785315932240" s="false" lb="ShouldFail" rc="200" rm="OK" tn="TG 1-2" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_fail_body</name>
+    <failure>true</failure>
+    <error>false</error>
+    <failureMessage>Test failed: text expected to contain /THIS_STRING_IS_ABSENT/</failureMessage>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<httpSample t="2" it="0" lt="2" ct="1" ts="1785315932242" s="true" lb="ShouldPassNegate" rc="200" rm="OK" tn="TG 1-2" dt="text" by="202" sby="122" ng="1" na="1">
+  <assertionResult>
+    <name>A_plan_duration</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <assertionResult>
+    <name>A_pass_negate</name>
+    <failure>false</failure>
+    <error>false</error>
+  </assertionResult>
+  <java.net.URL>http://127.0.0.1:18099/hello.txt</java.net.URL>
+</httpSample>
+<sample t="5" it="2" lt="5" ct="3" ts="1785315932237" s="false" lb="TX_Flow" rc="" rm="Number of samples in transaction : 3, number of failing samples : 1" tn="TG 1-2" dt="" by="606" sby="366" ng="1" na="1"/>
+
+</testResults>

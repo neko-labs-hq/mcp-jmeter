@@ -1,0 +1,37 @@
+{
+ "ok": true,
+ "result": {
+  "errorPct": 25.0,
+  "failedSamples": 2,
+  "groupCount": 2,
+  "groups": [
+   {
+    "count": 1,
+    "exampleElapsedMs": [
+     150
+    ],
+    "failureMessage": "assert fail",
+    "firstTimestampMs": 1700000000500,
+    "label": "GET /api",
+    "lastTimestampMs": 1700000000500,
+    "pctOfAllSamples": 12.5,
+    "responseCode": "500"
+   },
+   {
+    "count": 1,
+    "exampleElapsedMs": [
+     140
+    ],
+    "failureMessage": "",
+    "firstTimestampMs": 1700000061200,
+    "label": "GET /api",
+    "lastTimestampMs": 1700000061200,
+    "pctOfAllSamples": 12.5,
+    "responseCode": "404"
+   }
+  ],
+  "notes": [],
+  "ok": true,
+  "totalSamples": 8
+ }
+}

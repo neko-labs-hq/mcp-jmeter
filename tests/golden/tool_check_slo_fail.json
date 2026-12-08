@@ -1,0 +1,63 @@
+{
+ "ok": true,
+ "result": {
+  "checks": [
+   {
+    "actual": 300.0,
+    "label": "TOTAL",
+    "metric": "p95",
+    "operator": "<=",
+    "passed": false,
+    "threshold": 100.0
+   },
+   {
+    "actual": 150.0,
+    "label": "GET /api",
+    "metric": "p95",
+    "operator": "<=",
+    "passed": false,
+    "threshold": 100.0
+   },
+   {
+    "actual": 300.0,
+    "label": "POST /login",
+    "metric": "p95",
+    "operator": "<=",
+    "passed": false,
+    "threshold": 100.0
+   }
+  ],
+  "failedChecks": [
+   {
+    "actual": 300.0,
+    "label": "TOTAL",
+    "metric": "p95",
+    "operator": "<=",
+    "passed": false,
+    "threshold": 100.0
+   },
+   {
+    "actual": 150.0,
+    "label": "GET /api",
+    "metric": "p95",
+    "operator": "<=",
+    "passed": false,
+    "threshold": 100.0
+   },
+   {
+    "actual": 300.0,
+    "label": "POST /login",
+    "metric": "p95",
+    "operator": "<=",
+    "passed": false,
+    "threshold": 100.0
+   }
+  ],
+  "notes": [
+   "Có ngưỡng không đạt. Cách xử lý đúng là điều tra nguyên nhân, không phải nới ngưỡng cho đến khi PASS."
+  ],
+  "ok": true,
+  "passed": false,
+  "sampleCount": 8
+ }
+}

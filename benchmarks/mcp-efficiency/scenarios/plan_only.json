@@ -1,0 +1,27 @@
+{
+  "name": "plan_only",
+  "description": "Pure MCP surface: generate JMX + static analysis. No JMeter, no SUT traffic.",
+  "requires_jmeter": false,
+  "requires_sut": false,
+  "calls": [
+    {
+      "tool": "create_test_plan",
+      "args": {
+        "file_name": "bench_plan.jmx",
+        "host": "{{host}}",
+        "port": "{{port}}",
+        "protocol": "http",
+        "num_threads": 2,
+        "ramp_up_sec": 1,
+        "loops": 2,
+        "requests": [
+          {"name": "GET /", "path": "/", "method": "GET"}
+        ]
+      }
+    },
+    {
+      "tool": "analyze_test_plan",
+      "args": {"jmx_file": "{{jmx}}"}
+    }
+  ]
+}

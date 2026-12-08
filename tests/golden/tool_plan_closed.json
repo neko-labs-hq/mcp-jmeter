@@ -1,0 +1,86 @@
+{
+ "ok": true,
+ "result": {
+  "model": "closed (fixed threads)",
+  "notes": [
+   "Closed model: RPS không được điều khiển trực tiếp; RPS xấp xỉ active_threads / (response_time + think_time).",
+   "Dùng output stages này làm tham số stages của create_test_plan."
+  ],
+  "ok": true,
+  "peakThreads": 30,
+  "stages": [
+   {
+    "duration_sec": 435,
+    "loops": -1,
+    "name": "Stage 1",
+    "num_threads": 8,
+    "ramp_time_sec": 20,
+    "startup_delay_sec": 0
+   },
+   {
+    "duration_sec": 390,
+    "loops": -1,
+    "name": "Stage 2",
+    "num_threads": 8,
+    "ramp_time_sec": 20,
+    "startup_delay_sec": 45
+   },
+   {
+    "duration_sec": 345,
+    "loops": -1,
+    "name": "Stage 3",
+    "num_threads": 7,
+    "ramp_time_sec": 20,
+    "startup_delay_sec": 90
+   },
+   {
+    "duration_sec": 300,
+    "loops": -1,
+    "name": "Stage 4",
+    "num_threads": 7,
+    "ramp_time_sec": 20,
+    "startup_delay_sec": 135
+   }
+  ],
+  "steps": 4,
+  "timeline": [
+   {
+    "addedThreads": 8,
+    "cumulativeThreads": 8,
+    "endSec": 435,
+    "name": "Stage 1",
+    "rampEndSec": 17.5,
+    "startSec": 0,
+    "threadGapSec": 2.5
+   },
+   {
+    "addedThreads": 8,
+    "cumulativeThreads": 16,
+    "endSec": 435,
+    "name": "Stage 2",
+    "rampEndSec": 62.5,
+    "startSec": 45,
+    "threadGapSec": 2.5
+   },
+   {
+    "addedThreads": 7,
+    "cumulativeThreads": 23,
+    "endSec": 435,
+    "name": "Stage 3",
+    "rampEndSec": 107.143,
+    "startSec": 90,
+    "threadGapSec": 2.8571
+   },
+   {
+    "addedThreads": 7,
+    "cumulativeThreads": 30,
+    "endSec": 435,
+    "name": "Stage 4",
+    "rampEndSec": 152.143,
+    "startSec": 135,
+    "threadGapSec": 2.8571
+   }
+  ],
+  "totalWindowSec": 435
+ }
+}

@@ -1,0 +1,77 @@
+name: mcp-jmeter
+
+services:
+  coordinator:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.coordinator
+    restart: unless-stopped
+    environment:
+      JMETER_COORDINATOR_ADDR: 0.0.0.0:8090
+      JMETER_COORDINATOR_DB: /data/coordinator.db
+      JMETER_COORDINATOR_AUTH_FILE: /config/credentials.json
+      JMETER_COORDINATOR_ARTIFACT_ROOT: /artifacts
+      JMETER_COORDINATOR_S3_ENDPOINT: ${S3_ENDPOINT:-}
+      JMETER_COORDINATOR_S3_BUCKET: ${S3_BUCKET:-}
+      JMETER_COORDINATOR_S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      JMETER_COORDINATOR_S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      JMETER_COORDINATOR_S3_REGION: ${S3_REGION:-us-east-1}
+      JMETER_COORDINATOR_S3_USE_SSL: ${S3_USE_SSL:-true}
+      JMETER_COORDINATOR_S3_PREFIX: ${S3_PREFIX:-}
+      JMETER_COORDINATOR_GLOBAL_QUOTA: ${COORDINATOR_GLOBAL_QUOTA:-4}
+      JMETER_COORDINATOR_SUBMITTER_QUOTA: ${COORDINATOR_SUBMITTER_QUOTA:-0}
+      JMETER_COORDINATOR_SUBMIT_RATE: ${COORDINATOR_SUBMIT_RATE:-0}
+    volumes:
+      - coordinator-data:/data
+      - coordinator-artifacts:/artifacts
+      - ./credentials.json:/config/credentials.json:ro
+    ports:
+      - "${COORDINATOR_PORT:-8090}:8090"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck", "http://127.0.0.1:8090/healthz"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.worker
+    restart: unless-stopped
+    init: true
+    depends_on:
+      coordinator:
+        condition: service_healthy
+    environment:
+      JMETER_COORDINATOR_URL: http://coordinator:8090
+      JMETER_WORKER_ID_PREFIX: worker-
+      JMETER_WORKER_SECRET: ${WORKER_POOL_SECRET:?set WORKER_POOL_SECRET}
+      JMETER_WORKER_SLOTS: ${WORKER_SLOTS:-1}
+      JMETER_WORKER_POLL_SEC: ${WORKER_POLL_SEC:-2}
+      JMETER_WORKER_HEARTBEAT_SEC: ${WORKER_HEARTBEAT_SEC:-5}
+      JMETER_WORKER_ARTIFACT_TIMEOUT_SEC: ${WORKER_ARTIFACT_TIMEOUT_SEC:-300}
+      JMETER_WORKER_MAX_ARTIFACT_MB: ${WORKER_MAX_ARTIFACT_MB:-512}
+      JMETER_WORKER_METRICS_ADDR: 0.0.0.0:9100
+    expose:
+      - "9100"
+    # JMeter is the execution surface: the JMX policy is defense in depth, not
+    # a sandbox. Keep the rootfs read-only and give the job workspace only the
+    # scratch space it needs. The image already runs as UID 10001.
+    read_only: true
+    tmpfs:
+      - /work:rw,noexec,nosuid,size=${WORKER_WORKDIR_SIZE:-1g},uid=10001,gid=10001,mode=0700
+      - /tmp:rw,noexec,nosuid,size=${WORKER_TMP_SIZE:-256m},mode=1777
+      - /home/mcpjmeter:rw,noexec,nosuid,size=${WORKER_HOME_SIZE:-64m},uid=10001,gid=10001,mode=0700
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: ${WORKER_PIDS_LIMIT:-4096}
+    cpus: ${WORKER_CPUS:-2}
+    mem_limit: ${WORKER_MEMORY:-2g}
+    stop_grace_period: 30s
+
+volumes:
+  coordinator-data:
+  coordinator-artifacts:

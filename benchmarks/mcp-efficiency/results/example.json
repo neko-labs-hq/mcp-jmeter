@@ -1,0 +1,419 @@
+{
+  "benchmark": "mcp-efficiency",
+  "generated_at": "2026-11-10T05:08:02+0700",
+  "binary": "<repo>/bin/mcp-jmeter",
+  "rounds_requested": 3,
+  "jmeter_detected": true,
+  "sut": {
+    "host": "127.0.0.1",
+    "port": 62180
+  },
+  "metrics_note": "est_tokens = protocol_bytes/4 — heuristic, NOT a provider tokenizer. Actual tokens depend on client/model.",
+  "scenarios": {
+    "error_path": {
+      "description": "Failure paths: invalid tool args and missing artifacts must return tool errors, not crashes.",
+      "requires_jmeter": false,
+      "requires_sut": false,
+      "expect_all_error": true,
+      "successful_runs": 3,
+      "runs": [
+        {
+          "ok": true,
+          "wall_ms": 11.83,
+          "init_ms": 9.91,
+          "tool_calls": 2,
+          "tool_failed": 2,
+          "request_bytes": 685,
+          "response_bytes": 1854,
+          "protocol_bytes": 2539,
+          "est_tokens": 634,
+          "artifacts": 0,
+          "sut_requests": null,
+          "sut_requests_delta": 0
+        },
+        {
+          "ok": true,
+          "wall_ms": 8.62,
+          "init_ms": 6.97,
+          "tool_calls": 2,
+          "tool_failed": 2,
+          "request_bytes": 685,
+          "response_bytes": 1854,
+          "protocol_bytes": 2539,
+          "est_tokens": 634,
+          "artifacts": 0,
+          "sut_requests": null,
+          "sut_requests_delta": 0
+        },
+        {
+          "ok": true,
+          "wall_ms": 8.82,
+          "init_ms": 7.21,
+          "tool_calls": 2,
+          "tool_failed": 2,
+          "request_bytes": 685,
+          "response_bytes": 1854,
+          "protocol_bytes": 2539,
+          "est_tokens": 634,
+          "artifacts": 0,
+          "sut_requests": null,
+          "sut_requests_delta": 0
+        }
+      ],
+      "aggregate": {
+        "tool_calls": {
+          "median": 2,
+          "p95": 2,
+          "min": 2,
+          "max": 2
+        },
+        "tool_failed": {
+          "median": 2,
+          "p95": 2,
+          "min": 2,
+          "max": 2
+        },
+        "protocol_bytes": {
+          "median": 2539,
+          "p95": 2539,
+          "min": 2539,
+          "max": 2539
+        },
+        "est_tokens": {
+          "median": 634,
+          "p95": 634,
+          "min": 634,
+          "max": 634
+        },
+        "wall_ms": {
+          "median": 8.82,
+          "p95": 11.83,
+          "min": 8.62,
+          "max": 11.83
+        },
+        "artifacts": {
+          "median": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        },
+        "init_ms": {
+          "median": 7.21,
+          "p95": 9.91,
+          "min": 6.97,
+          "max": 9.91
+        },
+        "sut_requests_delta": {
+          "median": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "manual_pipeline": {
+      "description": "Old-style workflow: create -> validate -> run -> analyze -> SLO as separate tool calls.",
+      "requires_jmeter": true,
+      "requires_sut": true,
+      "expect_all_error": false,
+      "successful_runs": 3,
+      "runs": [
+        {
+          "ok": true,
+          "wall_ms": 9922.05,
+          "init_ms": 7.14,
+          "tool_calls": 5,
+          "tool_failed": 0,
+          "request_bytes": 1296,
+          "response_bytes": 9447,
+          "protocol_bytes": 10743,
+          "est_tokens": 2685,
+          "artifacts": 5,
+          "sut_requests": null,
+          "sut_requests_delta": 5
+        },
+        {
+          "ok": true,
+          "wall_ms": 9484.09,
+          "init_ms": 7.88,
+          "tool_calls": 5,
+          "tool_failed": 0,
+          "request_bytes": 1296,
+          "response_bytes": 9705,
+          "protocol_bytes": 11001,
+          "est_tokens": 2750,
+          "artifacts": 5,
+          "sut_requests": null,
+          "sut_requests_delta": 5
+        },
+        {
+          "ok": true,
+          "wall_ms": 9475.29,
+          "init_ms": 7.33,
+          "tool_calls": 5,
+          "tool_failed": 0,
+          "request_bytes": 1296,
+          "response_bytes": 9710,
+          "protocol_bytes": 11006,
+          "est_tokens": 2751,
+          "artifacts": 5,
+          "sut_requests": null,
+          "sut_requests_delta": 5
+        }
+      ],
+      "aggregate": {
+        "tool_calls": {
+          "median": 5,
+          "p95": 5,
+          "min": 5,
+          "max": 5
+        },
+        "tool_failed": {
+          "median": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        },
+        "protocol_bytes": {
+          "median": 11001,
+          "p95": 11006,
+          "min": 10743,
+          "max": 11006
+        },
+        "est_tokens": {
+          "median": 2750,
+          "p95": 2751,
+          "min": 2685,
+          "max": 2751
+        },
+        "wall_ms": {
+          "median": 9484.09,
+          "p95": 9922.05,
+          "min": 9475.29,
+          "max": 9922.05
+        },
+        "artifacts": {
+          "median": 5,
+          "p95": 5,
+          "min": 5,
+          "max": 5
+        },
+        "init_ms": {
+          "median": 7.33,
+          "p95": 7.88,
+          "min": 7.14,
+          "max": 7.88
+        },
+        "sut_requests_delta": {
+          "median": 5,
+          "p95": 5,
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    "plan_only": {
+      "description": "Pure MCP surface: generate JMX + static analysis. No JMeter, no SUT traffic.",
+      "requires_jmeter": false,
+      "requires_sut": false,
+      "expect_all_error": false,
+      "successful_runs": 3,
+      "runs": [
+        {
+          "ok": true,
+          "wall_ms": 12.5,
+          "init_ms": 9.26,
+          "tool_calls": 2,
+          "tool_failed": 0,
+          "request_bytes": 634,
+          "response_bytes": 3723,
+          "protocol_bytes": 4357,
+          "est_tokens": 1089,
+          "artifacts": 1,
+          "sut_requests": null,
+          "sut_requests_delta": 0
+        },
+        {
+          "ok": true,
+          "wall_ms": 13.49,
+          "init_ms": 10.06,
+          "tool_calls": 2,
+          "tool_failed": 0,
+          "request_bytes": 634,
+          "response_bytes": 3723,
+          "protocol_bytes": 4357,
+          "est_tokens": 1089,
+          "artifacts": 1,
+          "sut_requests": null,
+          "sut_requests_delta": 0
+        },
+        {
+          "ok": true,
+          "wall_ms": 9.98,
+          "init_ms": 7.22,
+          "tool_calls": 2,
+          "tool_failed": 0,
+          "request_bytes": 634,
+          "response_bytes": 3723,
+          "protocol_bytes": 4357,
+          "est_tokens": 1089,
+          "artifacts": 1,
+          "sut_requests": null,
+          "sut_requests_delta": 0
+        }
+      ],
+      "aggregate": {
+        "tool_calls": {
+          "median": 2,
+          "p95": 2,
+          "min": 2,
+          "max": 2
+        },
+        "tool_failed": {
+          "median": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        },
+        "protocol_bytes": {
+          "median": 4357,
+          "p95": 4357,
+          "min": 4357,
+          "max": 4357
+        },
+        "est_tokens": {
+          "median": 1089,
+          "p95": 1089,
+          "min": 1089,
+          "max": 1089
+        },
+        "wall_ms": {
+          "median": 12.5,
+          "p95": 13.49,
+          "min": 9.98,
+          "max": 13.49
+        },
+        "artifacts": {
+          "median": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        },
+        "init_ms": {
+          "median": 9.26,
+          "p95": 10.06,
+          "min": 7.22,
+          "max": 10.06
+        },
+        "sut_requests_delta": {
+          "median": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "suite_pipeline": {
+      "description": "Compact workflow: create -> run_test_suite (validate+run+analyze+SLO in one call).",
+      "requires_jmeter": true,
+      "requires_sut": true,
+      "expect_all_error": false,
+      "successful_runs": 3,
+      "runs": [
+        {
+          "ok": true,
+          "wall_ms": 9504.54,
+          "init_ms": 7.61,
+          "tool_calls": 2,
+          "tool_failed": 0,
+          "request_bytes": 689,
+          "response_bytes": 3547,
+          "protocol_bytes": 4236,
+          "est_tokens": 1059,
+          "artifacts": 5,
+          "sut_requests": null,
+          "sut_requests_delta": 5
+        },
+        {
+          "ok": true,
+          "wall_ms": 9540.38,
+          "init_ms": 7.41,
+          "tool_calls": 2,
+          "tool_failed": 0,
+          "request_bytes": 689,
+          "response_bytes": 3544,
+          "protocol_bytes": 4233,
+          "est_tokens": 1058,
+          "artifacts": 5,
+          "sut_requests": null,
+          "sut_requests_delta": 5
+        },
+        {
+          "ok": true,
+          "wall_ms": 9511.93,
+          "init_ms": 6.81,
+          "tool_calls": 2,
+          "tool_failed": 0,
+          "request_bytes": 689,
+          "response_bytes": 3548,
+          "protocol_bytes": 4237,
+          "est_tokens": 1059,
+          "artifacts": 5,
+          "sut_requests": null,
+          "sut_requests_delta": 5
+        }
+      ],
+      "aggregate": {
+        "tool_calls": {
+          "median": 2,
+          "p95": 2,
+          "min": 2,
+          "max": 2
+        },
+        "tool_failed": {
+          "median": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        },
+        "protocol_bytes": {
+          "median": 4236,
+          "p95": 4237,
+          "min": 4233,
+          "max": 4237
+        },
+        "est_tokens": {
+          "median": 1059,
+          "p95": 1059,
+          "min": 1058,
+          "max": 1059
+        },
+        "wall_ms": {
+          "median": 9511.93,
+          "p95": 9540.38,
+          "min": 9504.54,
+          "max": 9540.38
+        },
+        "artifacts": {
+          "median": 5,
+          "p95": 5,
+          "min": 5,
+          "max": 5
+        },
+        "init_ms": {
+          "median": 7.41,
+          "p95": 7.61,
+          "min": 6.81,
+          "max": 7.61
+        },
+        "sut_requests_delta": {
+          "median": 5,
+          "p95": 5,
+          "min": 5,
+          "max": 5
+        }
+      }
+    }
+  },
+  "example_note": "Illustrative output — values from one specific machine, not official benchmark figures."
+}
