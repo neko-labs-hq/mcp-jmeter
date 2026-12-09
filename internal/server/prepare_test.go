@@ -182,6 +182,9 @@ func issueMaps(v any) []map[string]any {
 func prepareWorkdir(t *testing.T) string {
 	t.Helper()
 	wd := t.TempDir()
+	if resolved, err := filepath.EvalSymlinks(wd); err == nil {
+		wd = resolved
+	}
 	t.Setenv("JMETER_MCP_WORKDIR", wd)
 	return wd
 }

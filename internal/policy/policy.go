@@ -22,12 +22,13 @@ func Workdir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// Resolve symlinks/junctions if present so the sandbox follows the real path.
-	if resolved, err := evalSymlinksAndJunctions(p); err == nil {
-		p = resolved
-	}
 	if err := os.MkdirAll(p, 0o700); err != nil {
 		return "", err
+	}
+	// Resolve symlinks/junctions after ensuring the directory exists so short
+	// paths (for example Windows 8.3 names) and parent links resolve consistently.
+	if resolved, err := evalSymlinksAndJunctions(p); err == nil {
+		p = resolved
 	}
 	return p, nil
 }

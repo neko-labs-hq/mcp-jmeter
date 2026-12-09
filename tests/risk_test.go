@@ -104,6 +104,7 @@ func TestTimeoutKillsTree(t *testing.T) {
 	if _, err := exec.LookPath("tasklist"); err != nil {
 		t.Skip("chỉ chạy trên Windows có tasklist")
 	}
+	requireJMeter(t)
 	host, port, closeSrv := localTarget(t)
 	defer closeSrv()
 	workdir := tempWorkdir(t)
@@ -136,6 +137,7 @@ func TestTimeoutKillsTree(t *testing.T) {
 // TestConcurrentRunsUniqueJtl verifies two concurrent runs produce two distinct
 // JTL files and both complete.
 func TestConcurrentRunsUniqueJtl(t *testing.T) {
+	requireJMeter(t)
 	host, port, closeSrv := localTarget(t)
 	defer closeSrv()
 	workdir := tempWorkdir(t)
@@ -199,6 +201,7 @@ func TestConcurrentRunsUniqueJtl(t *testing.T) {
 // TestExplicitJtlNameCollision verifies an existing jtl_name fails like Python
 // (_safe rejects existing paths).
 func TestExplicitJtlNameCollision(t *testing.T) {
+	requireJMeter(t)
 	workdir := tempWorkdir(t)
 	t.Setenv("JMETER_MCP_WORKDIR", workdir)
 	host, port, closeSrv := localTarget(t)
@@ -415,6 +418,7 @@ func TestAsyncSubmitHonorsRunPolicy(t *testing.T) {
 // TestTstPluginMissing verifies a TST plan on JMeter without jpgc-tst produces
 // diagnostics/errors naming the plugin instead of failing blindly.
 func TestTstPluginMissing(t *testing.T) {
+	requireJMeter(t)
 	host, port, closeSrv := localTarget(t)
 	defer closeSrv()
 	workdir := tempWorkdir(t)

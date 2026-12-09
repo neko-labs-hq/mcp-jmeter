@@ -38,11 +38,22 @@ func loadGolden(t *testing.T, name string) *goldenFixture {
 func normWorkdir(v any, workdir string) any {
 	switch x := v.(type) {
 	case string:
-		// Specific paths first, then workdir — mirrors the generator's norm().
-		s := strings.ReplaceAll(x, filepath.Join(workdir, "sample.jtl"), "JTL")
-		s = strings.ReplaceAll(s, filepath.Join(workdir, "a.jtl"), "JTL_A")
-		s = strings.ReplaceAll(s, filepath.Join(workdir, "b.jtl"), "JTL_B")
-		return strings.ReplaceAll(s, workdir, "WORKDIR")
+		s := x
+		if workdir != "" {
+			roots := []string{workdir}
+			if resolved, err := filepath.EvalSymlinks(workdir); err == nil && resolved != "" && resolved != workdir {
+				roots = append(roots, resolved)
+			}
+			for _, wd := range roots {
+				// Specific paths first, then workdir — mirrors the generator's norm().
+				s = strings.ReplaceAll(s, filepath.Join(wd, "sample.jtl"), "JTL")
+				s = strings.ReplaceAll(s, filepath.Join(wd, "a.jtl"), "JTL_A")
+				s = strings.ReplaceAll(s, filepath.Join(wd, "b.jtl"), "JTL_B")
+				s = strings.ReplaceAll(s, wd, "WORKDIR")
+			}
+		}
+		// Normalize Windows separators after WORKDIR so golden JSON matches across OSes.
+		return strings.ReplaceAll(s, `WORKDIR\`, "WORKDIR/")
 	case map[string]any:
 		out := make(map[string]any, len(x))
 		for k, val := range x {
@@ -67,10 +78,18 @@ func normJmxWorkdir(jmxXML, workdir string) string {
 	if workdir == "" {
 		return jmxXML
 	}
+	roots := []string{workdir}
+	if resolved, err := filepath.EvalSymlinks(workdir); err == nil && resolved != "" && resolved != workdir {
+		roots = append(roots, resolved)
+	}
 	sep := string(os.PathSeparator)
-	return strings.ReplaceAll(
-		strings.ReplaceAll(jmxXML, workdir+sep, "WORKDIR/"),
-		workdir, "WORKDIR")
+	out := jmxXML
+	for _, wd := range roots {
+		out = strings.ReplaceAll(
+			strings.ReplaceAll(out, wd+sep, "WORKDIR/"),
+			wd, "WORKDIR")
+	}
+	return out
 }
 
 // compareJmxCanon compares canonical JMX: parses both sides and normalizes.
@@ -304,7 +323,7 @@ func TestCreateTestPlanGolden(t *testing.T) {
 
 			// Compare result: normalize Go workdir -> WORKDIR like the generator.
 			goNorm := toJSON(t, normWorkdir(out, goDir))
-			fxNorm := toJSON(t, fx.Result)
+			fxNorm := toJSON(t, normWorkdir(fx.Result, ""))
 			diffs := deepEqual(goNorm, fxNorm, 1e-6, "$")
 			if len(diffs) > 0 {
 				t.Fatalf("%s result khác fixture:\n%s\n\nGO: %s", name, diffSummary(diffs),

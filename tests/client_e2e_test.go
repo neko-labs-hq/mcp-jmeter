@@ -276,6 +276,7 @@ func expireTicker(ctx context.Context, store distributed.Store, interval time.Du
 // check_slo returns passed=false with thresholds INTACT (not relaxed), and the
 // JTL verifier confirms samples actually failed/slowed.
 func TestClientE2ESUTFailureHonest(t *testing.T) {
+	requireJMeter(t)
 	sut := newSUTServer(t, 500, 0)
 	workdir := tempWorkdir(t)
 	t.Setenv("JMETER_MCP_WORKDIR", workdir)
@@ -405,6 +406,7 @@ func TestClientE2ESUTFailureHonest(t *testing.T) {
 // released); ctx cancel (client disconnect) → run stops early, JVM dies,
 // semaphore does not leak → subsequent runs still succeed.
 func TestClientE2ETimeoutAndCancel(t *testing.T) {
+	requireJMeter(t)
 	sut := newSUTServer(t, 200, 50*time.Millisecond)
 	workdir := tempWorkdir(t)
 	t.Setenv("JMETER_MCP_WORKDIR", workdir)
@@ -572,13 +574,19 @@ func uploadJMX(t *testing.T, f *distFixture, jmxPath, key string) distributed.Ar
 	return ref
 }
 
-// realExecutor creates a real JMeterExecutor (JMeter subprocess) like the worker binary.
-func realExecutor(t *testing.T, f *distFixture, workRoot string) distributed.Executor {
+func requireJMeter(t *testing.T) string {
 	t.Helper()
 	exe, err := runner.FindJmeter("")
 	if err != nil {
-		t.Skipf("không có JMeter: %v", err)
+		t.Skipf("JMeter not available: %v", err)
 	}
+	return exe
+}
+
+// realExecutor creates a real JMeterExecutor (JMeter subprocess) like the worker binary.
+func realExecutor(t *testing.T, f *distFixture, workRoot string) distributed.Executor {
+	t.Helper()
+	exe := requireJMeter(t)
 	hc := &http.Client{Timeout: 60 * time.Second}
 	artClient := &distributed.Client{
 		BaseURL: f.srv.URL, Timeout: 30 * time.Second, HTTPClient: hc,
@@ -597,6 +605,7 @@ func realExecutor(t *testing.T, f *distFixture, workRoot string) distributed.Exe
 // worker claims attempt 2 and writes artifacts to run-<new gen> without
 // overwriting the dead run.
 func TestClientE2EWorkerDeathRequeue(t *testing.T) {
+	requireJMeter(t)
 	sut := newSUTServer(t, 200, 80*time.Millisecond)
 	workdir := tempWorkdir(t)
 	t.Setenv("JMETER_MCP_WORKDIR", workdir)
@@ -985,6 +994,7 @@ func TestClientE2ECoordinatorRestart(t *testing.T) {
 // assertion + extractor → exact sample count, 0 errors; meanwhile policy cap
 // (JMETER_MCP_MAX_THREADS) still blocks create_test_plan above the limit.
 func TestClientE2EComplexPlanAndPolicy(t *testing.T) {
+	requireJMeter(t)
 	sut := newSUTServer(t, 200, 0)
 	workdir := tempWorkdir(t)
 	t.Setenv("JMETER_MCP_WORKDIR", workdir)
@@ -1086,6 +1096,7 @@ func TestClientE2EComplexPlanAndPolicy(t *testing.T) {
 // minimal plan) → run sequentially, all 3 succeed; unique artifact keys;
 // no lingering goroutines/java processes afterward.
 func TestClientE2EQueueOverflow(t *testing.T) {
+	requireJMeter(t)
 	sut := newSUTServer(t, 200, 0)
 	workdir := tempWorkdir(t)
 	t.Setenv("JMETER_MCP_WORKDIR", workdir)

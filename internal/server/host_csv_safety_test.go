@@ -224,6 +224,9 @@ func TestCreatePlanResolvesRelativeCSVInsideSandbox(t *testing.T) {
 		t.Fatal(err)
 	}
 	abs, _ := filepath.Abs(filepath.Join(data, "users.csv"))
+	if resolved, err := filepath.EvalSymlinks(abs); err == nil {
+		abs = resolved
+	}
 	if !strings.Contains(string(xmlBytes), abs) {
 		t.Fatalf("JMX không chứa abs path %s", abs)
 	}
