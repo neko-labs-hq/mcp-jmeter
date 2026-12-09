@@ -152,11 +152,7 @@ are rejected so a path cannot override an allow-listed host.
 
 ## Tools
 
-22 tools are registered by default; see [`docs/api-contract.md`](docs/api-contract.md)
-for the full field-level contract.
-
-<details>
-<summary>Tool catalog</summary>
+Most chat workflows need only three tools (`jmeter_info` → `prepare_test_plan` → `run_test_suite`). All 22 registered tools are listed below; see [`docs/api-contract.md`](docs/api-contract.md) for the full field-level contract.
 
 | Tool | What it does |
 |---|---|
@@ -182,8 +178,6 @@ for the full field-level contract.
 | `check_throughput_profile` | JTL samples/arrival starts vs RPS/TST curve or arrival rate. |
 | `analyze_jmeter_log` | Reads `jmeter.log` for OOM, connection resets, plugin load errors. |
 | `build_html_report` | Builds a dashboard from an existing JTL (`jmeter -g`). Supports `heap_mb`. |
-
-</details>
 
 ### Reducing token usage
 
@@ -268,6 +262,11 @@ tool calls, protocol bytes, wall time, and artifacts — comparing the manual
 multi-call workflow vs `run_test_suite` on success and failure paths,
 median/p95 over multiple interleaved rounds. Provider-neutral: bytes are the
 primary metric; tokens are only a bytes/4 heuristic (or opt-in tiktoken).
+
+In the sample run (`results/example.json`), `run_test_suite` cuts the
+workflow from **5 tool calls to 2** and reduces JSON-RPC protocol bytes from
+**10.7 KB to 4.1 KB (~62%)** with identical end-to-end results (illustrative
+single-machine measurement; not a universal token-savings guarantee).
 
 ![MCP protocol efficiency](docs/assets/mcp-efficiency.svg)
 
