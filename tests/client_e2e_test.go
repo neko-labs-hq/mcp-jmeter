@@ -458,20 +458,21 @@ func TestClientE2ETimeoutAndCancel(t *testing.T) {
 	}()
 	deadline := time.Now().Add(60 * time.Second)
 	var newJava []int
+	hasTasklist := execLookPathTasklist()
 	for time.Now().Before(deadline) {
-		// This run's JVM must have started (new java pid) AND hits must have
+		// This run's JVM must have started (new java pid on Windows) AND hits must have
 		// increased relative to the pre-cancel baseline.
 		for pid := range javaPids() {
 			if !javaBeforeCancel[pid] {
 				newJava = append(newJava, pid)
 			}
 		}
-		if len(newJava) > 0 && sut.hits.Load() >= hitsBeforeCancel+3 {
+		if (!hasTasklist || len(newJava) > 0) && sut.hits.Load() >= hitsBeforeCancel+3 {
 			break
 		}
 		time.Sleep(200 * time.Millisecond)
 	}
-	if len(newJava) == 0 || sut.hits.Load() < hitsBeforeCancel+3 {
+	if (hasTasklist && len(newJava) == 0) || sut.hits.Load() < hitsBeforeCancel+3 {
 		t.Fatalf("JVM lượt cancel không chạy/phát tải: java=%v hits %d→%d",
 			newJava, hitsBeforeCancel, sut.hits.Load())
 	}
