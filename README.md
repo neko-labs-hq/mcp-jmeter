@@ -1,17 +1,23 @@
 # mcp-jmeter
 
 [![CI](https://github.com/neko-labs-hq/mcp-jmeter/actions/workflows/ci.yml/badge.svg)](https://github.com/neko-labs-hq/mcp-jmeter/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/@neko-labs-hq/mcp-jmeter)](https://www.npmjs.com/package/@neko-labs-hq/mcp-jmeter)
+[![Docker GHCR](https://img.shields.io/badge/ghcr.io-neko--labs--hq%2Fmcp--jmeter-0969da?logo=docker&logoColor=white)](https://github.com/neko-labs-hq/mcp-jmeter/pkgs/container/mcp-jmeter)
+[![Go 1.25+](https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white)](go.mod)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An MCP server for Apache JMeter. Add it to your MCP client and ask in plain
-language — the agent generates JMX test plans, runs them through JMeter, and
-reports results in chat, including percentiles computed with the same LEGACY
-algorithm JMeter uses, so numbers agree with JMeter's own dashboard on
-JMeter 5.6.3 over the same sample set.
+language — or import an existing cURL, OpenAPI/Swagger, or HAR capture — and
+the agent generates JMX test plans, runs them through JMeter with live
+progress updates, and reports results in chat, including percentiles computed
+with the same LEGACY algorithm JMeter uses, so numbers agree with JMeter's own
+dashboard on JMeter 5.6.3 over the same sample set.
 
 Apache JMeter remains the execution engine; this server handles the MCP
-interface: plan generation, validation, subprocess execution, result analysis,
-and optional distributed execution.
+interface: plan generation, import, validation, subprocess execution, result
+analysis, and optional distributed execution.
+
+![mcp-jmeter architecture and workflow](docs/assets/architecture.svg)
 
 ## Add to your MCP client
 
@@ -195,8 +201,9 @@ Two independent levers:
   `--toolset=analysis` (9 read-only tools), or set `JMETER_MCP_TOOLSET` in
   `env` — removing unused schemas from `tools/list` on **every** MCP client.
 
-Filtering reduces schema surface; it does not by itself reduce the number of
-calls — use `run_test_suite` for that.
+Filtering reduces schema surface (`--toolset=minimal` cuts `tools/list` from **21.0 KB to 10.8 KB**, **−48.8%**, and `--toolset=analysis` to **3.2 KB**, **−84.6%**); it does not by itself reduce the number of calls — use `run_test_suite` for that.
+
+![MCP toolset schema size comparison](docs/assets/toolset-savings.svg)
 
 ## Alternative installs
 

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#57606a"/>
+    </marker>
+  </defs>
+
+  <!-- Outer card (clean on both GitHub light & dark themes) -->
+  <rect x="0.5" y="0.5" width="879" height="339" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+
+  <!-- Header -->
+  <text x="28" y="34" font-size="16" font-weight="700" fill="#1f2328">mcp-jmeter architecture &amp; workflow</text>
+  <text x="28" y="54" font-size="12" fill="#57606a">Natural language, cURL, OpenAPI, or HAR -&gt; validated JMX -&gt; Apache JMeter 5.6.3 -&gt; verdict &amp; LEGACY percentiles</text>
+
+  <!-- Column 1: Inputs & MCP Client -->
+  <rect x="28" y="76" width="210" height="220" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <rect x="28" y="76" width="210" height="34" rx="10" fill="#ddf4ff"/>
+  <rect x="28" y="100" width="210" height="10" fill="#ddf4ff"/>
+  <text x="133" y="98" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0969da">1. Inputs &amp; MCP Client</text>
+
+  <rect x="44" y="124" width="178" height="34" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="133" y="140" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">Chat / Plain Language</text>
+  <text x="133" y="153" text-anchor="middle" font-size="10.5" fill="#57606a">prepare_test_plan</text>
+
+  <rect x="44" y="166" width="178" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="133" y="183" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">cURL / OpenAPI / HAR</text>
+  <text x="133" y="198" text-anchor="middle" font-size="10.5" fill="#57606a">import_test_plan (Swagger 2/3)</text>
+
+  <rect x="44" y="220" width="178" height="60" rx="6" fill="#eef6ff" stroke="#b6e3ff"/>
+  <text x="133" y="239" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0969da">stdio JSON-RPC 2.0</text>
+  <text x="133" y="254" text-anchor="middle" font-size="10.5" fill="#57606a">npx @neko-labs-hq/mcp-jmeter</text>
+  <text x="133" y="269" text-anchor="middle" font-size="10.5" fill="#57606a">or Docker / native binary</text>
+
+  <!-- Arrow Col 1 -> Col 2 -->
+  <line x1="238" y1="186" x2="274" y2="186" stroke="#0969da" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Column 2: mcp-jmeter Go Server -->
+  <rect x="280" y="76" width="290" height="220" rx="10" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+  <rect x="280" y="76" width="290" height="34" rx="10" fill="#0969da"/>
+  <rect x="280" y="100" width="290" height="10" fill="#0969da"/>
+  <text x="425" y="98" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">2. mcp-jmeter (Go MCP Server)</text>
+
+  <rect x="296" y="122" width="124" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="358" y="140" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">--toolset filter</text>
+  <text x="358" y="155" text-anchor="middle" font-size="10.5" fill="#57606a">3 / 6 / 9 / 23 tools</text>
+
+  <rect x="430" y="122" width="124" height="44" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="492" y="140" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">Secret Redaction</text>
+  <text x="492" y="155" text-anchor="middle" font-size="10.5" fill="#57606a">${__P(auth_token,)}</text>
+
+  <rect x="296" y="176" width="258" height="44" rx="6" fill="#fff8c5" stroke="#d4a72c"/>
+  <text x="425" y="194" text-anchor="middle" font-size="11.5" font-weight="600" fill="#4d2d00">Fail-Closed Sandbox &amp; Guards</text>
+  <text x="425" y="209" text-anchor="middle" font-size="10.5" fill="#6e4400">WORKDIR confinement | ALLOWED_HOSTS | caps</text>
+
+  <rect x="296" y="230" width="258" height="50" rx="6" fill="#dafbe1" stroke="#4ac26b"/>
+  <text x="425" y="249" text-anchor="middle" font-size="11.5" font-weight="600" fill="#116329">run_test_suite (1-call pipeline)</text>
+  <text x="425" y="265" text-anchor="middle" font-size="10.5" fill="#1a7f37">validate -&gt; run -&gt; analyze -&gt; SLO + live progress</text>
+
+  <!-- Arrow Col 2 -> Col 3 -->
+  <line x1="570" y1="186" x2="606" y2="186" stroke="#0969da" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- Progress feedback arrow Col 2 -> Col 1 -->
+  <path d="M 296 260 L 256 260 L 256 250 L 241 250" fill="none" stroke="#57606a" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-muted)"/>
+  <text x="256" y="275" text-anchor="middle" font-size="9.5" fill="#57606a">progress</text>
+
+  <!-- Column 3: JMeter Engine & Outputs -->
+  <rect x="612" y="76" width="240" height="220" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+  <rect x="612" y="76" width="240" height="34" rx="10" fill="#eaeef2"/>
+  <rect x="612" y="100" width="240" height="10" fill="#eaeef2"/>
+  <text x="732" y="98" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f2328">3. Execution &amp; Verdict</text>
+
+  <rect x="628" y="122" width="208" height="48" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="732" y="141" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">Apache JMeter 5.6.3</text>
+  <text x="732" y="157" text-anchor="middle" font-size="10.5" fill="#57606a">Non-GUI JVM + Job Object / Pdeathsig</text>
+
+  <rect x="628" y="178" width="208" height="42" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="732" y="195" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f2328">Optional Distributed Tier</text>
+  <text x="732" y="210" text-anchor="middle" font-size="10.5" fill="#57606a">Coordinator + Workers (mTLS, S3/FS)</text>
+
+  <rect x="628" y="228" width="208" height="52" rx="6" fill="#ddf4ff" stroke="#54aeff"/>
+  <text x="732" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0969da">PASS / FAIL / INCONCLUSIVE</text>
+  <text x="732" y="261" text-anchor="middle" font-size="10.5" fill="#1f2328">LEGACY percentiles + JTL + HTML</text>
+  <text x="732" y="274" text-anchor="middle" font-size="10" fill="#57606a">dashboard + workload attainment</text>
+
+  <!-- Footer -->
+  <text x="28" y="320" font-size="11" fill="#57606a">Closed / Open / Concurrency / Mixed models | Plugins: jpgc-tst, jpgc-casutg, bzm-parallel, jpgc-dummy</text>
+</svg>

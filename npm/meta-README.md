@@ -13,14 +13,19 @@ checkout are required to run the server itself.
 > layer — Apache JMeter remains the load-testing engine. For test execution the
 > host needs a JRE (17+) and JMeter 5.6.3 reachable via `JMETER_HOME` or
 > `JMETER_BIN`. No local JMeter? Use the all-in-one Docker image instead
-> (`deploy/Dockerfile.mcp`, JRE + JMeter + MCP in one image) — see the
-> repository README.
+> (`ghcr.io/neko-labs-hq/mcp-jmeter`, JRE + JMeter + MCP in one image) — see
+> the repository README.
 
 ## Usage
 
 ```bash
-# Run without installing
+# Run without installing (full 23-tool surface)
 npx @neko-labs-hq/mcp-jmeter
+
+# Expose a smaller toolset to save client context tokens
+npx @neko-labs-hq/mcp-jmeter --toolset=core     # 6 tools (includes import_test_plan)
+npx @neko-labs-hq/mcp-jmeter --toolset=minimal  # 3 tools (jmeter_info, prepare_test_plan, run_test_suite)
+npx @neko-labs-hq/mcp-jmeter --toolset=analysis # 9 read-only analysis tools
 
 # Or install globally
 npm install -g @neko-labs-hq/mcp-jmeter

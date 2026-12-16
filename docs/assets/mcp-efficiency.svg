@@ -1,18 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="240" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
-<rect width="680" height="240" fill="#ffffff"/>
-<text x="170" y="30" font-size="15" font-weight="600" fill="#1f2328">MCP protocol bytes per workflow (median)</text>
-<text x="170" y="48" font-size="11" fill="#656d76">example.json — JSON-RPC request+response, incl. initialize</text>
-<text x="160" y="78" font-size="12" fill="#1f2328" text-anchor="end">manual_pipeline</text>
-<rect x="170" y="64" width="420" height="20" rx="3" fill="#0969da"/>
-<text x="598" y="78" font-size="12" fill="#1f2328">10.7 KB</text>
-<text x="160" y="112" font-size="12" fill="#1f2328" text-anchor="end">plan_only</text>
-<rect x="170" y="98" width="166" height="20" rx="3" fill="#0969da"/>
-<text x="344" y="112" font-size="12" fill="#1f2328">4.3 KB</text>
-<text x="160" y="146" font-size="12" fill="#1f2328" text-anchor="end">suite_pipeline</text>
-<rect x="170" y="132" width="161" height="20" rx="3" fill="#0969da"/>
-<text x="339" y="146" font-size="12" fill="#1f2328">4.1 KB</text>
-<text x="160" y="180" font-size="12" fill="#1f2328" text-anchor="end">error_path</text>
-<rect x="170" y="166" width="96" height="20" rx="3" fill="#0969da"/>
-<text x="274" y="180" font-size="12" fill="#1f2328">2.5 KB</text>
-<text x="170" y="228" font-size="10" fill="#656d76">est_tokens ≈ bytes/4 (heuristic) — not provider token usage</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 245" width="680" height="245" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+  <rect x="0.5" y="0.5" width="679" height="244" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="24" y="30" font-size="14" font-weight="700" fill="#1f2328">MCP protocol bytes per workflow (median)</text>
+  <text x="24" y="48" font-size="11" fill="#57606a">example.json — JSON-RPC request+response, incl. initialize</text>
+
+  <text x="168" y="84" font-size="12" fill="#1f2328" text-anchor="end">manual_pipeline</text>
+  <rect x="178" y="70" width="380" height="22" rx="4" fill="#6e7781"/>
+  <text x="566" y="85" font-size="12" fill="#1f2328">10.7 KB (5 calls)</text>
+
+  <text x="168" y="118" font-size="12" fill="#1f2328" text-anchor="end">plan_only</text>
+  <rect x="178" y="104" width="153" height="22" rx="4" fill="#0969da"/>
+  <text x="339" y="119" font-size="12" fill="#1f2328">4.3 KB (2 calls)</text>
+
+  <text x="168" y="152" font-size="12" fill="#1f2328" text-anchor="end">suite_pipeline</text>
+  <rect x="178" y="138" width="146" height="22" rx="4" fill="#1a7f37"/>
+  <text x="332" y="153" font-size="12" fill="#1f2328">4.1 KB (2 calls, -62%)</text>
+
+  <text x="168" y="186" font-size="12" fill="#1f2328" text-anchor="end">error_path</text>
+  <rect x="178" y="172" width="89" height="22" rx="4" fill="#0969da"/>
+  <text x="275" y="187" font-size="12" fill="#1f2328">2.5 KB (2 calls)</text>
+
+  <text x="24" y="226" font-size="10.5" fill="#57606a">est_tokens ~ bytes/4 (heuristic) — not provider token usage</text>
 </svg>
