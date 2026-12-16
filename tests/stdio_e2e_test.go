@@ -82,8 +82,12 @@ func (b *lockedBuffer) String() string {
 }
 
 func startStdioMCP(t *testing.T, bin string, env map[string]string) *stdioMCP {
+	return startStdioMCPArgs(t, bin, nil, env)
+}
+
+func startStdioMCPArgs(t *testing.T, bin string, args []string, env map[string]string) *stdioMCP {
 	t.Helper()
-	cmd := exec.Command(bin)
+	cmd := exec.Command(bin, args...)
 	cmd.Env = envSlice(env)
 	cmd.Dir = repoRoot(t)
 	stdin, err := cmd.StdinPipe()
@@ -564,4 +568,144 @@ func TestClientE2EWorkerProcessKill(t *testing.T) {
 func execLookPathTasklist() bool {
 	_, err := exec.LookPath("tasklist")
 	return err == nil
+}
+
+func (c *stdioMCP) callWithNotifications(method string, params any, timeout time.Duration) (map[string]any, []map[string]any) {
+	c.t.Helper()
+	id := c.nextID.Add(1)
+	payload, _ := json.Marshal(map[string]any{
+		"jsonrpc": "2.0", "id": id, "method": method, "params": params,
+	})
+	if _, err := c.stdin.Write(append(payload, '\n')); err != nil {
+		c.t.Fatalf("write request %s: %v", method, err)
+	}
+	var notifications []map[string]any
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		select {
+		case line, ok := <-c.lines:
+			if !ok {
+				c.t.Fatalf("stdout closed waiting for %s (id=%d); stderr tail:\n%s",
+					method, id, tail(c.stderr.String(), 2000))
+			}
+			line = strings.TrimSpace(line)
+			if line == "" {
+				continue
+			}
+			var msg map[string]any
+			if err := json.Unmarshal([]byte(line), &msg); err != nil {
+				c.t.Fatalf("stdout not JSON-RPC: %q", truncate(line, 200))
+			}
+			if msg["id"] != float64(id) && msg["id"] != id {
+				if _, hasMethod := msg["method"]; hasMethod {
+					notifications = append(notifications, msg)
+				}
+				continue
+			}
+			if e, has := msg["error"]; has && e != nil {
+				c.t.Fatalf("%s error: %v", method, e)
+			}
+			res, _ := msg["result"].(map[string]any)
+			return res, notifications
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
+	c.t.Fatalf("timeout waiting for %s (id=%d)", method, id)
+	return nil, nil
+}
+
+func TestStdioToolsetMinimal(t *testing.T) {
+	bin := buildBin(t, "./cmd/mcp-jmeter")
+	workdir := tempWorkdir(t)
+	c := startStdioMCPArgs(t, bin, []string{"--toolset=minimal"}, map[string]string{
+		"JMETER_MCP_WORKDIR": workdir,
+	})
+	_ = c.call("initialize", map[string]any{
+		"protocolVersion": "2024-11-05",
+		"capabilities":    map[string]any{},
+		"clientInfo":      map[string]any{"name": "toolset-test", "version": "1.0"},
+	}, 10*time.Second)
+	notif, _ := json.Marshal(map[string]any{
+		"jsonrpc": "2.0", "method": "notifications/initialized",
+	})
+	if _, err := c.stdin.Write(append(notif, '\n')); err != nil {
+		t.Fatal(err)
+	}
+	res := c.call("tools/list", map[string]any{}, 10*time.Second)
+	tools, _ := res["tools"].([]any)
+	if len(tools) != 3 {
+		t.Fatalf("minimal toolset returned %d tools, want 3: %v", len(tools), tools)
+	}
+	got := map[string]bool{}
+	for _, raw := range tools {
+		tm, _ := raw.(map[string]any)
+		got[fmt.Sprint(tm["name"])] = true
+	}
+	for _, want := range []string{"jmeter_info", "prepare_test_plan", "run_test_suite"} {
+		if !got[want] {
+			t.Fatalf("minimal toolset missing %q: %v", want, got)
+		}
+	}
+}
+
+func TestStdioProgressNotifications(t *testing.T) {
+	bin := buildBin(t, "./cmd/mcp-jmeter")
+	workdir := tempWorkdir(t)
+	c := startStdioMCPArgs(t, bin, []string{"--toolset=minimal"}, map[string]string{
+		"JMETER_MCP_WORKDIR":   workdir,
+		"JMETER_MCP_ALLOW_RUN": "0",
+	})
+	_ = c.call("initialize", map[string]any{
+		"protocolVersion": "2024-11-05",
+		"capabilities":    map[string]any{},
+		"clientInfo":      map[string]any{"name": "progress-test", "version": "1.0"},
+	}, 10*time.Second)
+	notif, _ := json.Marshal(map[string]any{
+		"jsonrpc": "2.0", "method": "notifications/initialized",
+	})
+	if _, err := c.stdin.Write(append(notif, '\n')); err != nil {
+		t.Fatal(err)
+	}
+
+	prep := c.call("tools/call", map[string]any{
+		"name": "prepare_test_plan",
+		"arguments": map[string]any{
+			"name": "prog-smoke",
+			"target": map[string]any{
+				"base_url": "http://127.0.0.1:8080",
+				"requests": []any{
+					map[string]any{"name": "health", "method": "GET", "path": "/health"},
+				},
+			},
+			"workload": map[string]any{"mode": "smoke"},
+		},
+	}, 10*time.Second)
+	if prep == nil {
+		t.Fatal("prepare_test_plan returned nil")
+	}
+
+	_, notifs := c.callWithNotifications("tools/call", map[string]any{
+		"name": "run_test_suite",
+		"arguments": map[string]any{
+			"jmx_file": "prog-smoke.jmx",
+		},
+		"_meta": map[string]any{
+			"progressToken": "prog-1",
+		},
+	}, 15*time.Second)
+
+	found := false
+	for _, n := range notifs {
+		if n["method"] != "notifications/progress" {
+			continue
+		}
+		p, _ := n["params"].(map[string]any)
+		if p["progressToken"] == "prog-1" {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("expected notifications/progress for progressToken=prog-1, got: %v", notifs)
+	}
 }

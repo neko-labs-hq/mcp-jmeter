@@ -10,8 +10,10 @@ go test -p 1 ./... -count=1
 
 The `-p 1` flag runs packages sequentially because the suite spawns real
 JMeter JVMs; full parallelism can exceed the paging file on low-RAM machines.
-CI (`.github/workflows/ci.yml`) uses exactly this command; tests skip
-automatically when JMeter is missing. Before considering work done:
+CI (`.github/workflows/ci.yml`) runs this command on Linux and Windows (where
+JMeter is absent, real-JMeter tests self-skip) plus a dedicated
+`linux-jmeter-e2e` job that downloads JMeter 5.6.3 (verified by SHA-512) and
+runs real JMeter E2E tests on Ubuntu. Before considering work done:
 `gofmt -w .`, `go vet ./...`, `go build ./...`.
 
 ### Fixture parity

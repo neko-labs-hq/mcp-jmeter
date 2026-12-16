@@ -62,6 +62,7 @@ func runTestSuiteInner(ctx context.Context, args map[string]any, deps suiteDeps)
 		"timeout_sec":                   mget(args, "validate_timeout_sec", int64(300)),
 		"allow_state_changing_requests": mget(args, "allow_state_changing_requests", false),
 	}
+	emitProgress(ctx, 0, float64Ptr(4), "Stage 1/4: validate_test_plan")
 	validate := deps.validate(ctx, validateArgs)
 	validateSummary := map[string]any{
 		"ok":      validate["ok"] == true,
@@ -100,6 +101,7 @@ func runTestSuiteInner(ctx context.Context, args map[string]any, deps suiteDeps)
 	}
 
 	out["stage"] = "run"
+	emitProgress(ctx, 1, float64Ptr(4), "Stage 2/4: run_test")
 	runArgs := map[string]any{"jmx_file": jmxFile}
 	for _, key := range []string{
 		"jtl_name", "generate_html_report", "properties", "timeout_sec", "heap_mb",
@@ -155,6 +157,7 @@ func runTestSuiteInner(ctx context.Context, args map[string]any, deps suiteDeps)
 	}
 
 	out["stage"] = "analyze"
+	emitProgress(ctx, 2, float64Ptr(4), "Stage 3/4: analyze_results")
 	analyzeArgs := map[string]any{
 		"jtl_file":   jtlPath,
 		"max_labels": int64(0),
@@ -208,6 +211,7 @@ func runTestSuiteInner(ctx context.Context, args map[string]any, deps suiteDeps)
 		}
 	}
 	out["stage"] = "slo"
+	emitProgress(ctx, 3, float64Ptr(4), "Stage 4/4: check_slo")
 	if !anyThreshold {
 		out["slo"] = map[string]any{"passed": nil, "note": "no SLO thresholds supplied"}
 		out["ok"] = true

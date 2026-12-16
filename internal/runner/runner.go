@@ -498,17 +498,19 @@ func usesOpenModelGroup(jmx string) bool {
 
 // RunOptions configures a RunTest invocation.
 type RunOptions struct {
-	Context     context.Context
-	TestFile    string
-	JtlPath     *string
-	ReportDir   *string
-	LogPath     *string
-	Properties  map[string]string
-	JmeterBin   string
-	TimeoutSec  int
-	AllowedRoot *string
-	ExtraArgs   []string
-	HeapMb      *int64
+	Context          context.Context
+	TestFile         string
+	JtlPath          *string
+	ReportDir        *string
+	LogPath          *string
+	Properties       map[string]string
+	JmeterBin        string
+	TimeoutSec       int
+	AllowedRoot      *string
+	ExtraArgs        []string
+	HeapMb           *int64
+	OnProgress       func(ProgressUpdate)
+	ProgressInterval time.Duration
 }
 
 // RunTest executes `jmeter -n -t <jmx>` and returns the result.
@@ -660,7 +662,58 @@ func RunTest(o *RunOptions) (*RunResult, error) {
 	var timedOut bool
 	func() {
 		defer func() { <-runSlots }()
+		var progCancel context.CancelFunc
+		var progWg sync.WaitGroup
+		if o.OnProgress != nil && jtlResolved != nil {
+			interval := o.ProgressInterval
+			if interval <= 0 {
+				interval = 2 * time.Second
+			}
+			baseCtx := o.Context
+			if baseCtx == nil {
+				baseCtx = context.Background()
+			}
+			var progCtx context.Context
+			progCtx, progCancel = context.WithCancel(baseCtx)
+			counter := newJTLTailCounter()
+			jtlTarget := *jtlResolved
+			runStarted := time.Now()
+			progWg.Add(1)
+			go func() {
+				defer progWg.Done()
+				ticker := time.NewTicker(interval)
+				defer ticker.Stop()
+				for {
+					select {
+					case <-progCtx.Done():
+						return
+					case <-ticker.C:
+						samples, errs, _ := counter.Poll(jtlTarget)
+						elapsed := time.Since(runStarted).Seconds()
+						errPct := 0.0
+						if samples > 0 {
+							errPct = float64(errs) * 100.0 / float64(samples)
+						}
+						rps := 0.0
+						if elapsed > 0 {
+							rps = float64(samples) / elapsed
+						}
+						o.OnProgress(ProgressUpdate{
+							ElapsedSec: elapsed,
+							Samples:    samples,
+							Errors:     errs,
+							ErrorPct:   errPct,
+							CurrentRPS: rps,
+						})
+					}
+				}
+			}()
+		}
 		out, errS, rawRc, timedOut, err = runJmeterCommandContext(o.Context, cmd, env, timeout, filepath.Dir(jmx))
+		if progCancel != nil {
+			progCancel()
+			progWg.Wait()
+		}
 	}()
 	if err != nil {
 		return nil, err

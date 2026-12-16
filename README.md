@@ -106,9 +106,10 @@ completed — the SLO condition is `slo.passed=true`.
   User Defined Variables, HTTP Cache/Auth/DNS managers, logic controllers
   (if/while/once/throughput/parallel), and 7 timer types. Details:
   [`docs/test-plan-elements.md`](docs/test-plan-elements.md).
-- **22 MCP tools** covering the full lifecycle plus planning helpers,
-  JTL/log analysis, SLO checks, run comparison, and throughput-profile
-  verification — catalog below.
+- **23 MCP tools** covering the full lifecycle plus planning helpers,
+  cURL/OpenAPI/HAR import (`import_test_plan`), JTL/log analysis, SLO checks,
+  run comparison, throughput-profile verification, and live
+  `notifications/progress` updates during long runs — catalog below.
 - **Fail-closed sandbox**: every file path is confined to
   `JMETER_MCP_WORKDIR`; an optional host allow-list constrains targets.
 - **Distributed mode (advanced)**: optional coordinator + workers with lease
@@ -144,6 +145,7 @@ concrete class. Classpath diagnostics are covered in
 | `JMETER_MCP_MAX_THREADS` | Per-group ceiling defaults to `500` when unset or `<= 0`. Setting a positive integer overrides that per-group ceiling and enables the cross-group peak-thread cap (also rejects open-model plans whose peak is dynamic) |
 | `JMETER_MCP_MAX_DURATION_SEC` | Known-duration cap (opt-in). Plans with `loops=-1` and no `duration_sec` are rejected when the cap is set |
 | `JMETER_MCP_MAX_CONCURRENT_RUNS` | Cap on concurrent JMeter JVMs **within one process** (default 2, always on). Over the cap → queue up to `JMETER_MCP_RUN_QUEUE_TIMEOUT_SEC` (default 120s) then error; when this env is explicitly set, the MCP tool additionally fails fast at admission instead of waiting. Applies to MCP tools and distributed workers alike |
+| `JMETER_MCP_TOOLSET` | Server-side tool profile (`full` default = 23 tools, `core` = 6 tools, `minimal` = 3 tools, `analysis` = 9 read-only tools). Overridden by `--toolset` |
 
 `JMETER_MCP_ALLOWED_HOSTS` is off by default (empty = unrestricted); set it
 for unattended agents — see Security below. `requests[].path` must be a
@@ -152,12 +154,13 @@ are rejected so a path cannot override an allow-listed host.
 
 ## Tools
 
-Most chat workflows need only three tools (`jmeter_info` → `prepare_test_plan` → `run_test_suite`). All 22 registered tools are listed below; see [`docs/api-contract.md`](docs/api-contract.md) for the full field-level contract.
+Most chat workflows need only three tools (`jmeter_info` → `prepare_test_plan` → `run_test_suite`). All 23 registered tools are listed below; see [`docs/api-contract.md`](docs/api-contract.md) for the full field-level contract.
 
 | Tool | What it does |
 |---|---|
 | `jmeter_info` | Environment check: JMeter found? version, workdir, plugin status. Call first. |
 | `prepare_test_plan` | High-level planner: short schema → validated `.jmx` + `next` args for `run_test_suite`. Preferred entry point. |
+| `import_test_plan` | Imports cURL, OpenAPI/Swagger (JSON/YAML), or HAR 1.2 into a validated `.jmx` via `prepare_test_plan`; redacts sensitive headers to `${__P(...)}` by default. |
 | `list_plugins` | Registry plugin status: installed/missing/unknown, class location, install command. |
 | `plan_load_profile` | Thread count + ramp-up for a target RPS (Little's law). Runs nothing. |
 | `plan_closed_model_curve` | Multi-step closed-model ramp curve → `stages` ready for `create_test_plan`. |
@@ -181,15 +184,16 @@ Most chat workflows need only three tools (`jmeter_info` → `prepare_test_plan`
 
 ### Reducing token usage
 
-Two independent levers, depending on what your client supports:
+Two independent levers:
 
 - **Fewer round trips**: `run_test_suite` collapses validate → run → analyze →
-  SLO into one call instead of four separate tool calls.
-- **Smaller tool schema in context**: clients that support tool filtering
-  (the mechanism is client-specific, e.g. `enabled_tools` in some clients'
-  configs) can expose only `jmeter_info`, `prepare_test_plan`,
-  `run_test_suite` — removing the other 19 tool schemas from the model's
-  context entirely. Syntax varies per client.
+  SLO into one call instead of four separate tool calls (and emits live
+  `notifications/progress` updates when the client supplies `progressToken`).
+- **Smaller tool schema in context**: pass `--toolset=minimal` (3 tools:
+  `jmeter_info`, `prepare_test_plan`, `run_test_suite`), `--toolset=core` (6
+  tools: adds `import_test_plan`, `list_failed_samples`, `compare_runs`), or
+  `--toolset=analysis` (9 read-only tools), or set `JMETER_MCP_TOOLSET` in
+  `env` — removing unused schemas from `tools/list` on **every** MCP client.
 
 Filtering reduces schema surface; it does not by itself reduce the number of
 calls — use `run_test_suite` for that.
@@ -199,7 +203,9 @@ calls — use `run_test_suite` for that.
 ### Docker all-in-one
 
 `deploy/Dockerfile.mcp` bundles JRE + JMeter 5.6.3 + the MCP server — nothing
-else needs installing on the host:
+else needs installing on the host. Multi-arch images (`linux/amd64`,
+`linux/arm64`) are published to GHCR on release tags (`ghcr.io/neko-labs-hq/mcp-jmeter`),
+or you can build locally:
 
 ```bash
 docker build -f deploy/Dockerfile.mcp -t mcp-jmeter:aio .

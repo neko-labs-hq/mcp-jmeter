@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -35,9 +36,30 @@ func main() {
 		fmt.Printf("mcp-jmeter %s (commit %s, built %s)\n", version, commit, date)
 		return
 	}
+
+	fs := flag.NewFlagSet("mcp-jmeter", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	toolsetFlag := fs.String("toolset", "", "toolset profile to expose: full, core, minimal, analysis")
+	if err := fs.Parse(os.Args[1:]); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return
+		}
+		os.Exit(2)
+	}
+
+	rawToolset := *toolsetFlag
+	if rawToolset == "" {
+		rawToolset = os.Getenv("JMETER_MCP_TOOLSET")
+	}
+	toolset, err := jmserver.NormalizeToolset(rawToolset)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "mcp-jmeter: %v\n", err)
+		os.Exit(2)
+	}
+
 	log.SetOutput(os.Stderr)
 	log.SetFlags(log.LstdFlags | log.Lmicroseconds)
-	log.Printf("mcp-jmeter %s (commit %s, built %s)", version, commit, date)
+	log.Printf("mcp-jmeter %s (commit %s, built %s, toolset %s)", version, commit, date, toolset)
 
 	s := server.NewMCPServer(
 		"jmeter",
@@ -45,7 +67,10 @@ func main() {
 		server.WithToolCapabilities(false),
 		server.WithInstructions(jmserver.Instructions),
 	)
-	jmserver.RegisterAll(s)
+	if err := jmserver.RegisterToolset(s, toolset); err != nil {
+		fmt.Fprintf(os.Stderr, "mcp-jmeter: %v\n", err)
+		os.Exit(2)
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -67,10 +92,10 @@ func main() {
 
 	select {
 	case <-ctx.Done():
-		log.Println("mcp-jmeter: nhận tín hiệu dừng, thoát")
+		log.Println("mcp-jmeter: received shutdown signal, exiting")
 	case err := <-errCh:
 		if err != nil && !errors.Is(err, context.Canceled) {
-			fmt.Fprintf(os.Stderr, "mcp-jmeter: lỗi server: %v\n", err)
+			fmt.Fprintf(os.Stderr, "mcp-jmeter: server error: %v\n", err)
 			os.Exit(1)
 		}
 	}

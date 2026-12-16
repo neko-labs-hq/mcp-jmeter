@@ -9,9 +9,9 @@ jobs:
   go:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
 
@@ -36,9 +36,9 @@ jobs:
   go-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
 
@@ -50,3 +50,40 @@ jobs:
 
       - name: test
         run: go test -p 1 ./... -count=1
+
+  linux-jmeter-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cache Apache JMeter 5.6.3
+        id: cache-jmeter
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ runner.temp }}/apache-jmeter-5.6.3
+          key: jmeter-5.6.3-5978a1a35edb5a7d
+
+      - name: Download Apache JMeter 5.6.3
+        if: steps.cache-jmeter.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          JMETER_SHA512="5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083"
+          curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz" -o "${{ runner.temp }}/apache-jmeter-5.6.3.tgz"
+          echo "${JMETER_SHA512}  ${{ runner.temp }}/apache-jmeter-5.6.3.tgz" | sha512sum -c -
+          tar -xzf "${{ runner.temp }}/apache-jmeter-5.6.3.tgz" -C "${{ runner.temp }}"
+          rm -f "${{ runner.temp }}/apache-jmeter-5.6.3.tgz"
+
+      - name: Run real JMeter E2E tests on Linux
+        env:
+          JMETER_HOME: ${{ runner.temp }}/apache-jmeter-5.6.3
+        run: |
+          go test -v -p 1 -count=1 ./tests -run 'TestE2ERealJMeter|TestReal|TestClientE2E|TestConcurrentRunsUniqueJtl|TestExplicitJtlNameCollision'

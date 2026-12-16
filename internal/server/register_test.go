@@ -27,6 +27,7 @@ var expectedTools = []string{
 	"compare_runs",
 	"create_test_plan",
 	"get_status",
+	"import_test_plan",
 	"jmeter_info",
 	"list_failed_samples",
 	"list_plugins",
@@ -124,7 +125,7 @@ func TestRegisterAllSchemasMatchHandlers(t *testing.T) {
 }
 
 func TestWrapRecoversPanic(t *testing.T) {
-	h := wrap("boom", func(_ context.Context, _ map[string]any) map[string]any {
+	h := wrap(nil, "boom", func(_ context.Context, _ map[string]any) map[string]any {
 		panic("nổ")
 	})
 	result, err := h(context.Background(), mcp.CallToolRequest{})
@@ -156,7 +157,7 @@ func TestWrapPanicDoesNotLeakValue(t *testing.T) {
 	defer log.SetOutput(old)
 
 	secret := "s3cr3t-token-gia-khong-duoc-lo"
-	h := wrap("leak", func(_ context.Context, _ map[string]any) map[string]any {
+	h := wrap(nil, "leak", func(_ context.Context, _ map[string]any) map[string]any {
 		panic(errors.New("auth failed for " + secret))
 	})
 	result, err := h(context.Background(), mcp.CallToolRequest{})
@@ -175,5 +176,33 @@ func TestWrapPanicDoesNotLeakValue(t *testing.T) {
 	}
 	if !strings.Contains(logBuf.String(), "panic trong tool leak") {
 		t.Fatalf("log thiếu tool name:\n%s", logBuf.String())
+	}
+}
+
+func TestRegisterToolsetProfiles(t *testing.T) {
+	cases := []struct {
+		profile string
+		want    int
+	}{
+		{"full", 23},
+		{"", 23},
+		{"minimal", 3},
+		{"core", 6},
+		{"analysis", 9},
+	}
+	for _, tc := range cases {
+		s := server.NewMCPServer("mcp-jmeter-test", "0.0.0")
+		if err := RegisterToolset(s, tc.profile); err != nil {
+			t.Fatalf("RegisterToolset(%q) failed: %v", tc.profile, err)
+		}
+		got := len(s.ListTools())
+		if got != tc.want {
+			t.Fatalf("RegisterToolset(%q) registered %d tools, want %d", tc.profile, got, tc.want)
+		}
+	}
+
+	s := server.NewMCPServer("mcp-jmeter-test", "0.0.0")
+	if err := RegisterToolset(s, "unknown-profile"); err == nil {
+		t.Fatal("expected error for unknown toolset profile")
 	}
 }

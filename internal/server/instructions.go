@@ -11,7 +11,8 @@ WORKFLOW:
    (name/target/workload/acceptance) → validated .jmx + next-step args for
    run_test_suite. If ready=false, ask the returned questions and correct the
    indicated fields; do not run. When ready=true, use next.arguments.
-   Use create_test_plan only for advanced parameters.
+   Use import_test_plan for cURL, OpenAPI/Swagger, or HAR sources, and
+   create_test_plan only for advanced parameters.
 3. run_test_suite — validate (1 thread/1 loop) → run → analyze → check SLO
    in one call. Pass thresholds max_p95_ms/max_error_pct/min_throughput_per_sec.
    Compact by default: verdict, jtl, metrics, slo. detail=true for stage output.

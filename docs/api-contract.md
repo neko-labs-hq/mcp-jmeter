@@ -25,7 +25,7 @@ points explicitly listed under "Known differences".
   linear interpolation). Defaults `[90, 95, 99]` for `analyze_results`;
   `[95]` for `results_over_time`.
 
-## 22 tools
+## 23 tools
 
 | # | Tool | Purpose | Main inputs |
 |---|------|---------|-------------|
@@ -51,6 +51,7 @@ points explicitly listed under "Known differences".
 | 20 | `list_failed_samples` | Group errors by cause | `jtl_file`, `max_groups=20`, `max_examples_per_group=3` |
 | 21 | `compare_runs` | Compare two runs | `baseline_jtl`, `candidate_jtl`, `regression_multiplier=1.10`, `regression_absolute_ms=20.0`, `max_labels=30` |
 | 22 | `analyze_jmeter_log` | Read jmeter.log | `log_file`, `max_lines=40` |
+| 23 | `import_test_plan` | Import cURL, OpenAPI/Swagger (JSON/YAML), or HAR 1.2 into `.jmx` via `prepare_test_plan` | `name`, `source` or `source_file`, `format=auto`, `base_url`, `file_name`, `workload`, `acceptance`, `redact_secrets=true`, `exclude_static=true`, `include_paths`, `include_methods`, `max_requests=25`, `overwrite=true` |
 
 The three async tools (9–11) are Go-only by original design — they had no
 counterpart in the Python implementation; they need `JMETER_COORDINATOR_URL`

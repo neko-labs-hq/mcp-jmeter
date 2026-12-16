@@ -81,6 +81,15 @@ func validateTestPlanImpl(ctx context.Context, a map[string]any) (map[string]any
 
 	jtlPath := strings.TrimSuffix(tmpPath, filepath.Ext(tmpPath)) + ".jtl"
 	logPath := strings.TrimSuffix(tmpPath, filepath.Ext(tmpPath)) + ".log"
+	var onProgress func(runner.ProgressUpdate)
+	if hasProgress(ctx) {
+		emitProgress(ctx, 0, nil, "Running validation smoke test...")
+		onProgress = func(u runner.ProgressUpdate) {
+			emitProgress(ctx, float64(u.Samples), nil, fmt.Sprintf(
+				"JMeter validation running (%.0fs elapsed, %d samples, %.1f%% errors, %.1f req/s)",
+				u.ElapsedSec, u.Samples, u.ErrorPct, u.CurrentRPS))
+		}
+	}
 	res, err := runTestFn(&runner.RunOptions{
 		Context:     ctx,
 		TestFile:    tmpPath,
@@ -88,6 +97,7 @@ func validateTestPlanImpl(ctx context.Context, a map[string]any) (map[string]any
 		LogPath:     &logPath,
 		TimeoutSec:  int(timeout),
 		AllowedRoot: &workdir,
+		OnProgress:  onProgress,
 	})
 	if err != nil {
 		return nil, err
@@ -214,6 +224,15 @@ func runTestImpl(ctx context.Context, a map[string]any) (map[string]any, error) 
 	if err != nil {
 		return nil, err
 	}
+	var onProgress func(runner.ProgressUpdate)
+	if hasProgress(ctx) {
+		emitProgress(ctx, 0, nil, fmt.Sprintf("Launching JMeter for %s...", filepath.Base(jmxPath)))
+		onProgress = func(u runner.ProgressUpdate) {
+			emitProgress(ctx, float64(u.Samples), nil, fmt.Sprintf(
+				"JMeter running (%.0fs elapsed, %d samples, %.1f%% errors, %.1f req/s)",
+				u.ElapsedSec, u.Samples, u.ErrorPct, u.CurrentRPS))
+		}
+	}
 	res, err := runTestFn(&runner.RunOptions{
 		Context:     ctx,
 		TestFile:    jmxPath,
@@ -224,6 +243,7 @@ func runTestImpl(ctx context.Context, a map[string]any) (map[string]any, error) 
 		TimeoutSec:  int(timeout),
 		AllowedRoot: &workdir,
 		HeapMb:      heap,
+		OnProgress:  onProgress,
 	})
 	if err != nil {
 		return nil, err

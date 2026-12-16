@@ -50,8 +50,13 @@ func panicStack() string {
 	return b.String()
 }
 
-func wrap(name string, h ToolHandler) server.ToolHandlerFunc {
+func wrap(s *server.MCPServer, name string, h ToolHandler) server.ToolHandlerFunc {
 	return func(ctx context.Context, req mcp.CallToolRequest) (result *mcp.CallToolResult, err error) {
+		var stopProgress func()
+		if req.Params.Meta != nil && req.Params.Meta.ProgressToken != nil {
+			ctx, stopProgress = withProgress(ctx, newMCPProgressReporter(s, ctx, req.Params.Meta.ProgressToken))
+			defer stopProgress()
+		}
 		defer func() {
 			if r := recover(); r != nil {
 				// NEVER print the panic value: it may contain credentials, in either
@@ -84,11 +89,23 @@ func wrap(name string, h ToolHandler) server.ToolHandlerFunc {
 	}
 }
 
-// RegisterAll registers 19 single-node tools and 3 async coordinator tools.
+// RegisterAll registers all 20 single-node tools and 3 async coordinator tools.
 func RegisterAll(s *server.MCPServer) {
+	_ = RegisterToolset(s, ToolsetFull)
+}
+
+// RegisterToolset registers the tools belonging to toolset (full, core, minimal, analysis).
+func RegisterToolset(s *server.MCPServer, toolset string) error {
+	profile, err := NormalizeToolset(toolset)
+	if err != nil {
+		return err
+	}
 	reg := func(name, description, schema string, h ToolHandler) {
+		if !ToolsetAllows(profile, name) {
+			return
+		}
 		s.AddTool(mcp.NewToolWithRawSchema(name, description,
-			json.RawMessage(compactSchema(schema))), wrap(name, h))
+			json.RawMessage(compactSchema(schema))), wrap(s, name, h))
 	}
 
 	reg("prepare_test_plan",
@@ -506,6 +523,27 @@ func RegisterAll(s *server.MCPServer) {
 			"max_lines":{"type":"integer","default":40}
 		},"required":["log_file"]}`,
 		func(_ context.Context, args map[string]any) map[string]any { return AnalyzeJmeterLog(args) })
+
+	reg("import_test_plan",
+		"Import cURL, OpenAPI/Swagger (JSON/YAML), or HAR 1.2 into a validated .jmx test plan via prepare_test_plan. Redacts sensitive auth/cookie/API-key headers into ${__P(...)} placeholders by default.",
+		`{"type":"object","properties":{
+			"name":{"type":"string","description":"Plan name used for the generated .jmx file."},
+			"source":{"type":"string","description":"Inline cURL snippet, OpenAPI/Swagger JSON/YAML, or HAR 1.2 JSON."},
+			"source_file":{"type":"string","description":"Path to source file inside JMETER_MCP_WORKDIR."},
+			"format":{"type":"string","enum":["auto","curl","openapi","har"],"default":"auto"},
+			"base_url":{"type":"string","description":"Optional target origin override (e.g. https://api.example.com)."},
+			"file_name":{"type":["string","null"]},
+			"workload":{"type":"object","description":"Optional prepare_test_plan workload; defaults to smoke when omitted."},
+			"acceptance":{"type":"object","description":"Optional SLO thresholds."},
+			"redact_secrets":{"type":"boolean","default":true},
+			"exclude_static":{"type":"boolean","default":true},
+			"include_paths":{"type":"array","items":{"type":"string"}},
+			"include_methods":{"type":"array","items":{"type":"string"}},
+			"max_requests":{"type":"integer","default":25},
+			"overwrite":{"type":"boolean","default":true}
+		},"required":["name"]}`,
+		func(_ context.Context, args map[string]any) map[string]any { return ImportTestPlan(args) })
+	return nil
 }
 
 // compactSchema removes JSON whitespace from tool schemas. Original schemas are
