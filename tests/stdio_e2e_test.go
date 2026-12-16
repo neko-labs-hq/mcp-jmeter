@@ -322,6 +322,7 @@ func TestClientE2EMCPStdioDisconnect(t *testing.T) {
 	// found), fail immediately with its message instead of waiting until deadline.
 	var newJava []int
 	var earlyResp string
+	hasTasklist := execLookPathTasklist()
 	deadline := time.Now().Add(90 * time.Second)
 	for time.Now().Before(deadline) {
 		select {
@@ -341,7 +342,7 @@ func TestClientE2EMCPStdioDisconnect(t *testing.T) {
 				newJava = append(newJava, pid)
 			}
 		}
-		if len(newJava) > 0 && sut.hits.Load() >= hitsBefore+3 {
+		if (!hasTasklist || len(newJava) > 0) && sut.hits.Load() >= hitsBefore+3 {
 			break
 		}
 		if earlyResp != "" {
@@ -349,7 +350,7 @@ func TestClientE2EMCPStdioDisconnect(t *testing.T) {
 		}
 		time.Sleep(200 * time.Millisecond)
 	}
-	if len(newJava) == 0 || sut.hits.Load() < hitsBefore+3 {
+	if (hasTasklist && len(newJava) == 0) || sut.hits.Load() < hitsBefore+3 {
 		t.Fatalf("run_test qua stdio không phát tải: java=%v hits %d→%d early=%s",
 			newJava, hitsBefore, sut.hits.Load(), truncate(earlyResp, 600))
 	}
@@ -606,6 +607,33 @@ func (c *stdioMCP) callWithNotifications(method string, params any, timeout time
 				c.t.Fatalf("%s error: %v", method, e)
 			}
 			res, _ := msg["result"].(map[string]any)
+			// mcp-go's handleNotifications flushes notifications asynchronously relative
+			// to the tool response; drain briefly if no notifications arrived yet.
+			if len(notifications) == 0 {
+				drainUntil := time.Now().Add(500 * time.Millisecond)
+				for time.Now().Before(drainUntil) {
+					select {
+					case nline, nok := <-c.lines:
+						if !nok {
+							return res, notifications
+						}
+						nline = strings.TrimSpace(nline)
+						if nline == "" {
+							continue
+						}
+						var nmsg map[string]any
+						if json.Unmarshal([]byte(nline), &nmsg) == nil {
+							if _, hasMethod := nmsg["method"]; hasMethod {
+								notifications = append(notifications, nmsg)
+								if nmsg["method"] == "notifications/progress" {
+									return res, notifications
+								}
+							}
+						}
+					case <-time.After(25 * time.Millisecond):
+					}
+				}
+			}
 			return res, notifications
 		case <-time.After(100 * time.Millisecond):
 		}
