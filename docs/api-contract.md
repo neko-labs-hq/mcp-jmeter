@@ -34,7 +34,7 @@ points explicitly listed under "Known differences".
 | 3 | `list_plugins` | Registry plugin status | — |
 | 4 | `create_test_plan` | Generate .jmx | `file_name`, `host`, `requests`, `num_threads=10`, `ramp_time_sec=10`, `loops=1`, `duration_sec`, `protocol=https`, `port`, `headers`, `think_time_ms`, `think_time_range_ms`, `think_time_distribution=uniform`, `throughput_per_min`, `calc_mode`, `overwrite=false`, `parameterize`, `assertions`, `csv_data_sets`, `use_cookie_manager`, `cookie_clear_each_iteration`, `transaction_name`, `stages`, `open_model_schedule`, `open_model_profile`, `open_model_random_seed=0`, `open_model_on_sample_error=continue`, `connect_timeout_ms=5000`, `response_timeout_ms=30000`, `follow_redirects=true`, `auto_redirects=false`, `use_keepalive=true`, `user_variables`, `precise_throughput_per_sec`, `precise_period_sec=3600`, `throughput_shaping_schedule`, `sync_group_size`, `sync_timeout_ms=0`, `cache_manager`, `auth_manager`, `dns_cache_manager`, `logic_controllers`, `scenario_groups` |
 | 5 | `analyze_test_plan` | Static .jmx inspection | `jmx_file` |
-| 6 | `validate_test_plan` | 1-thread smoke run | `jmx_file`, `timeout_sec=300`, `allow_state_changing_requests=false` |
+| 6 | `validate_test_plan` | 1-thread smoke run | `jmx_file`, `properties`, `timeout_sec=300`, `allow_state_changing_requests=false` |
 | 7 | `run_test` | Non-GUI JMeter run | `jmx_file`, `jtl_name`, `generate_html_report=false`, `properties`, `timeout_sec=1800`, `heap_mb` |
 | 8 | `run_test_suite` | Go-only: validate → run → analyze → check SLO in one call; compact output by default, `detail=true` for per-stage detail | `jmx_file`, `jtl_name`, `properties`, `timeout_sec=1800`, `validate_timeout_sec=300`, `heap_mb`, `generate_html_report=false`, `allow_state_changing_requests=false`, `percentiles`, `max_p95_ms`, `max_p99_ms`, `max_error_pct`, `min_throughput_per_sec`, `max_mean_ms`, `per_label=false`, `detail=false` |
 | 9 | `submit_test` | Async job via coordinator | `jmx_file`, `jtl_name`, `generate_html_report=false`, `properties`, `timeout_sec=1800`, `heap_mb`, `idempotency_key`, `max_attempts=3` |
@@ -51,7 +51,7 @@ points explicitly listed under "Known differences".
 | 20 | `list_failed_samples` | Group errors by cause | `jtl_file`, `max_groups=20`, `max_examples_per_group=3` |
 | 21 | `compare_runs` | Compare two runs | `baseline_jtl`, `candidate_jtl`, `regression_multiplier=1.10`, `regression_absolute_ms=20.0`, `max_labels=30` |
 | 22 | `analyze_jmeter_log` | Read jmeter.log | `log_file`, `max_lines=40` |
-| 23 | `import_test_plan` | Import cURL, OpenAPI/Swagger (JSON/YAML), or HAR 1.2 into `.jmx` via `prepare_test_plan` | `name`, `source` or `source_file`, `format=auto`, `base_url`, `file_name`, `workload`, `acceptance`, `redact_secrets=true`, `exclude_static=true`, `include_paths`, `include_methods`, `max_requests=25`, `overwrite=true` |
+| 23 | `import_test_plan` | Import cURL, OpenAPI/Swagger (JSON/YAML), or HAR 1.2 into `.jmx` via `prepare_test_plan` | `name`, `source` or `source_file`, `format=auto`, `base_url`, `file_name`, `workload`, `acceptance`, `redact_secrets=true`, `exclude_static=true`, `include_paths`, `include_methods`, `max_requests=25`, `overwrite=false` |
 
 The three async tools (9–11) are Go-only by original design — they had no
 counterpart in the Python implementation; they need `JMETER_COORDINATOR_URL`

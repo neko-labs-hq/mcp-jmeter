@@ -84,7 +84,7 @@ func importCurl(raw string, opts Options) (*Result, error) {
 			reqPathWithQuery,
 			headers,
 			parsed.body,
-			200,
+			0,
 		))
 	}
 

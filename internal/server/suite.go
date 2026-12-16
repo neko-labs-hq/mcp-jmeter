@@ -62,6 +62,9 @@ func runTestSuiteInner(ctx context.Context, args map[string]any, deps suiteDeps)
 		"timeout_sec":                   mget(args, "validate_timeout_sec", int64(300)),
 		"allow_state_changing_requests": mget(args, "allow_state_changing_requests", false),
 	}
+	if props, ok := args["properties"]; ok && props != nil {
+		validateArgs["properties"] = props
+	}
 	emitProgress(ctx, 0, float64Ptr(4), "Stage 1/4: validate_test_plan")
 	validate := deps.validate(ctx, validateArgs)
 	validateSummary := map[string]any{

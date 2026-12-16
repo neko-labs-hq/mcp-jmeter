@@ -5,8 +5,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -735,5 +738,319 @@ func TestStdioProgressNotifications(t *testing.T) {
 	}
 	if !found {
 		t.Fatalf("expected notifications/progress for progressToken=prog-1, got: %v", notifs)
+	}
+}
+
+func (c *stdioMCP) callRaw(method string, params any, timeout time.Duration) map[string]any {
+	c.t.Helper()
+	id := c.nextID.Add(1)
+	payload, _ := json.Marshal(map[string]any{
+		"jsonrpc": "2.0", "id": id, "method": method, "params": params,
+	})
+	if _, err := c.stdin.Write(append(payload, '\n')); err != nil {
+		c.t.Fatalf("write request %s: %v", method, err)
+	}
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		select {
+		case line, ok := <-c.lines:
+			if !ok {
+				c.t.Fatalf("stdout closed waiting for %s (id=%d)", method, id)
+			}
+			line = strings.TrimSpace(line)
+			if line == "" {
+				continue
+			}
+			var msg map[string]any
+			if err := json.Unmarshal([]byte(line), &msg); err != nil {
+				c.t.Fatalf("stdout not JSON-RPC: %q", truncate(line, 200))
+			}
+			if msg["id"] != float64(id) && msg["id"] != id {
+				continue
+			}
+			return msg
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
+	c.t.Fatalf("timeout waiting for %s (id=%d)", method, id)
+	return nil
+}
+
+func TestStdioToolsetEnvAndInvalidFlag(t *testing.T) {
+	bin := buildBin(t, "./cmd/mcp-jmeter")
+	workdir := tempWorkdir(t)
+
+	// 1. JMETER_MCP_TOOLSET=analysis exposes the 9 read-only tools.
+	c := startStdioMCP(t, bin, map[string]string{
+		"JMETER_MCP_WORKDIR": workdir,
+		"JMETER_MCP_TOOLSET": "analysis",
+	})
+	_ = c.call("initialize", map[string]any{
+		"protocolVersion": "2024-11-05",
+		"capabilities":    map[string]any{},
+		"clientInfo":      map[string]any{"name": "toolset-env", "version": "1.0"},
+	}, 10*time.Second)
+	c.notify("notifications/initialized")
+	res := c.call("tools/list", map[string]any{}, 10*time.Second)
+	tools, _ := res["tools"].([]any)
+	if len(tools) != 9 {
+		t.Fatalf("analysis toolset returned %d tools, want 9", len(tools))
+	}
+
+	// Calling a tool excluded from analysis (e.g. create_test_plan) returns a JSON-RPC error.
+	rawResp := c.callRaw("tools/call", map[string]any{
+		"name":      "create_test_plan",
+		"arguments": map[string]any{},
+	}, 10*time.Second)
+	if rawResp["error"] == nil {
+		t.Fatalf("expected JSON-RPC error for excluded tool, got: %v", rawResp)
+	}
+
+	// 2. Invalid --toolset flag must exit code 2 with empty stdout and stderr message.
+	var stdout, stderr bytes.Buffer
+	cmd := exec.Command(bin, "--toolset=bogus")
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	err := cmd.Run()
+	var exitErr *exec.ExitError
+	if !errors.As(err, &exitErr) || exitErr.ExitCode() != 2 {
+		t.Fatalf("expected exit code 2 for --toolset=bogus, got err=%v", err)
+	}
+	if stdout.Len() != 0 {
+		t.Fatalf("expected empty stdout on invalid toolset, got: %q", stdout.String())
+	}
+	if !strings.Contains(stderr.String(), "unknown toolset") {
+		t.Fatalf("expected unknown toolset error on stderr, got: %q", stderr.String())
+	}
+}
+
+func TestStdioRealJMeterImportAndLiveProgress(t *testing.T) {
+	requireJMeter(t)
+
+	var orderHits, slowHits atomic.Int64
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == "POST" && r.URL.Path == "/orders":
+			if r.Header.Get("Authorization") != "Bearer live-tok" {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			orderHits.Add(1)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			fmt.Fprint(w, `{"id":1}`)
+		case r.Method == "GET" && r.URL.Path == "/slow":
+			time.Sleep(150 * time.Millisecond)
+			slowHits.Add(1)
+			w.Header().Set("Content-Type", "application/json")
+			fmt.Fprint(w, `{"ok":true}`)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+	host, _ := hostPort(t, srv)
+
+	bin := buildBin(t, "./cmd/mcp-jmeter")
+	workdir := tempWorkdir(t)
+	exe := requireJMeter(t)
+	c := startStdioMCPArgs(t, bin, []string{"--toolset=core"}, map[string]string{
+		"JMETER_MCP_WORKDIR":       workdir,
+		"JMETER_MCP_ALLOWED_HOSTS": host,
+		"JMETER_BIN":               exe,
+		"NO_COLOR":                 "1",
+	})
+	_ = c.call("initialize", map[string]any{
+		"protocolVersion": "2024-11-05",
+		"capabilities":    map[string]any{},
+		"clientInfo":      map[string]any{"name": "import-live-e2e", "version": "1.0"},
+	}, 15*time.Second)
+	c.notify("notifications/initialized")
+
+	curlSnippet := fmt.Sprintf(
+		"curl -X POST %s/orders -H \"Authorization: Bearer secret-in-curl\" -H \"Content-Type: application/json\" -d '{\"sku\":\"A\"}'\n"+
+			"curl %s/slow",
+		srv.URL, srv.URL,
+	)
+	impRes := c.call("tools/call", map[string]any{
+		"name": "import_test_plan",
+		"arguments": map[string]any{
+			"name":   "curl-live",
+			"source": curlSnippet,
+			"workload": map[string]any{
+				"mode":         "closed",
+				"users":        2,
+				"ramp_sec":     1,
+				"duration_sec": 6,
+			},
+			"acceptance": map[string]any{
+				"max_error_pct": 0,
+			},
+		},
+	}, 20*time.Second)
+	imp := toolResultJSON(t, impRes)
+	if ok, _ := imp["ok"].(bool); !ok || imp["ready"] != true {
+		t.Fatalf("import_test_plan failed: %v", imp)
+	}
+	jmxPath, _ := imp["jmx_file"].(string)
+	jmxBytes, err := os.ReadFile(jmxPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(jmxBytes), "secret-in-curl") {
+		t.Fatal("raw secret leaked into generated JMX")
+	}
+
+	suiteRes, notifs := c.callWithNotifications("tools/call", map[string]any{
+		"name": "run_test_suite",
+		"arguments": map[string]any{
+			"jmx_file":                      jmxPath,
+			"allow_state_changing_requests": true,
+			"properties": map[string]any{
+				"auth_token": "live-tok",
+			},
+			"max_error_pct": 0,
+		},
+		"_meta": map[string]any{
+			"progressToken": "live-prog",
+		},
+	}, 90*time.Second)
+	suite := toolResultJSON(t, suiteRes)
+	if suite["verdict"] != "PASS" {
+		t.Fatalf("verdict = %v (full=%v)", suite["verdict"], suite)
+	}
+	if orderHits.Load() < 2 || slowHits.Load() < 2 {
+		t.Fatalf("expected real hits on both endpoints, got orders=%d slow=%d", orderHits.Load(), slowHits.Load())
+	}
+
+	var sawStage, sawLive bool
+	for _, n := range notifs {
+		if n["method"] != "notifications/progress" {
+			continue
+		}
+		p, _ := n["params"].(map[string]any)
+		if p["progressToken"] != "live-prog" {
+			continue
+		}
+		msg, _ := p["message"].(string)
+		if strings.HasPrefix(msg, "Stage ") {
+			sawStage = true
+		}
+		if strings.Contains(msg, "JMeter running (") {
+			sawLive = true
+		}
+	}
+	if !sawStage || !sawLive {
+		t.Fatalf("expected both stage and live JMeter progress notifications, sawStage=%v sawLive=%v notifs=%v", sawStage, sawLive, notifs)
+	}
+}
+
+func TestRealJMeterImportOpenAPIAndHAR(t *testing.T) {
+	requireJMeter(t)
+
+	var itemHits, orderHits atomic.Int64
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == "GET" && r.URL.Path == "/api/v1/items/42":
+			itemHits.Add(1)
+			w.Header().Set("Content-Type", "application/json")
+			fmt.Fprint(w, `{"id":42}`)
+		case r.Method == "POST" && r.URL.Path == "/api/v1/orders":
+			orderHits.Add(1)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			fmt.Fprint(w, `{"created":true}`)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+	host, _ := hostPort(t, srv)
+
+	workdir := tempWorkdir(t)
+	t.Setenv("JMETER_MCP_WORKDIR", workdir)
+	t.Setenv("JMETER_MCP_ALLOWED_HOSTS", host)
+
+	// 1. OpenAPI 3 YAML file -> import_test_plan -> run_test_suite
+	openapiPath := filepath.Join(workdir, "api.yaml")
+	openapiSpec := fmt.Sprintf(`openapi: "3.0.3"
+servers:
+  - url: %s/api/v1
+paths:
+  /items/{itemId}:
+    get:
+      operationId: getItem
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 42
+      responses:
+        "200":
+          description: ok
+`, srv.URL)
+	if err := os.WriteFile(openapiPath, []byte(openapiSpec), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	impOpenAPI := jmserver.ImportTestPlan(map[string]any{
+		"name":        "openapi-e2e",
+		"source_file": "api.yaml",
+		"acceptance":  map[string]any{"max_error_pct": 0},
+	})
+	if ok, _ := impOpenAPI["ok"].(bool); !ok || impOpenAPI["ready"] != true {
+		t.Fatalf("ImportTestPlan(openapi) = %v", impOpenAPI)
+	}
+	nextOpenAPI := impOpenAPI["next"].(map[string]any)["arguments"].(map[string]any)
+	suiteOpenAPI := jmserver.RunTestSuite(nextOpenAPI)
+	if suiteOpenAPI["verdict"] != "PASS" {
+		t.Fatalf("OpenAPI RunTestSuite verdict=%v (%v)", suiteOpenAPI["verdict"], suiteOpenAPI)
+	}
+	if itemHits.Load() == 0 {
+		t.Fatal("OpenAPI plan never hit /api/v1/items/42")
+	}
+
+	// 2. HAR 1.2 JSON file -> import_test_plan -> run_test_suite
+	harPath := filepath.Join(workdir, "flow.har")
+	harJSON := fmt.Sprintf(`{
+  "log": {
+    "version": "1.2",
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "%s/static/bundle.js", "headers": []},
+        "response": {"status": 200, "content": {"mimeType": "application/javascript"}}
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "%s/api/v1/orders",
+          "headers": [{"name": "Content-Type", "value": "application/json"}],
+          "postData": {"mimeType": "application/json", "text": "{\"qty\":1}"}
+        },
+        "response": {"status": 201, "content": {"mimeType": "application/json"}}
+      }
+    ]
+  }
+}`, srv.URL, srv.URL)
+	if err := os.WriteFile(harPath, []byte(harJSON), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	impHAR := jmserver.ImportTestPlan(map[string]any{
+		"name":        "har-e2e",
+		"source_file": "flow.har",
+		"acceptance":  map[string]any{"max_error_pct": 0},
+	})
+	if ok, _ := impHAR["ok"].(bool); !ok || impHAR["ready"] != true {
+		t.Fatalf("ImportTestPlan(har) = %v", impHAR)
+	}
+	nextHAR := impHAR["next"].(map[string]any)["arguments"].(map[string]any)
+	nextHAR["allow_state_changing_requests"] = true
+	suiteHAR := jmserver.RunTestSuite(nextHAR)
+	if suiteHAR["verdict"] != "PASS" {
+		t.Fatalf("HAR RunTestSuite verdict=%v (%v)", suiteHAR["verdict"], suiteHAR)
+	}
+	if orderHits.Load() == 0 {
+		t.Fatal("HAR plan never hit /api/v1/orders")
 	}
 }

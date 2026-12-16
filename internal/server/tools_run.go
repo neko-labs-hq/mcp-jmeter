@@ -59,6 +59,10 @@ func validateTestPlanImpl(ctx context.Context, a map[string]any) (map[string]any
 	if err != nil {
 		return nil, err
 	}
+	props, err := parseStringProperties(a)
+	if err != nil {
+		return nil, err
+	}
 
 	workdir, err := policy.Workdir()
 	if err != nil {
@@ -95,6 +99,7 @@ func validateTestPlanImpl(ctx context.Context, a map[string]any) (map[string]any
 		TestFile:    tmpPath,
 		JtlPath:     &jtlPath,
 		LogPath:     &logPath,
+		Properties:  props,
 		TimeoutSec:  int(timeout),
 		AllowedRoot: &workdir,
 		OnProgress:  onProgress,
@@ -197,16 +202,9 @@ func runTestImpl(ctx context.Context, a map[string]any) (map[string]any, error) 
 	}
 	logPath := strings.TrimSuffix(jtlPath, filepath.Ext(jtlPath)) + ".log"
 
-	var props map[string]string
-	if pv, ok := a["properties"]; ok && pv != nil {
-		m, ok := pv.(map[string]any)
-		if !ok {
-			return nil, fmt.Errorf("properties phải là object.")
-		}
-		props = make(map[string]string, len(m))
-		for k, v := range m {
-			props[k] = pyStr(v)
-		}
+	props, err := parseStringProperties(a)
+	if err != nil {
+		return nil, err
 	}
 	timeout, err := strictInt(mget(a, "timeout_sec", int64(1800)), "timeout_sec")
 	if err != nil {
@@ -262,4 +260,20 @@ func uniqueJtlPath(jmxPath string) string {
 	rand.Read(b[:])
 	return filepath.Join(dir, fmt.Sprintf("%s_%s_%s.jtl",
 		base, time.Now().Format("20060102_150405"), hex.EncodeToString(b[:])))
+}
+
+func parseStringProperties(a map[string]any) (map[string]string, error) {
+	pv, ok := a["properties"]
+	if !ok || pv == nil {
+		return nil, nil
+	}
+	m, ok := pv.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("properties phải là object.")
+	}
+	props := make(map[string]string, len(m))
+	for k, v := range m {
+		props[k] = pyStr(v)
+	}
+	return props, nil
 }

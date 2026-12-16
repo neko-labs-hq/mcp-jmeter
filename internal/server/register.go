@@ -331,6 +331,7 @@ func RegisterToolset(s *server.MCPServer, toolset string) error {
 		"Run a bounded smoke test — 1 thread, 1 iteration, timers disabled.",
 		`{"type":"object","properties":{
 			"jmx_file":{"type":"string"},
+			"properties":{"type":["object","null"]},
 			"timeout_sec":{"type":"integer","default":300},
 			"allow_state_changing_requests":{"type":"boolean","default":false}
 		},"required":["jmx_file"]}`,
@@ -540,7 +541,7 @@ func RegisterToolset(s *server.MCPServer, toolset string) error {
 			"include_paths":{"type":"array","items":{"type":"string"}},
 			"include_methods":{"type":"array","items":{"type":"string"}},
 			"max_requests":{"type":"integer","default":25},
-			"overwrite":{"type":"boolean","default":true}
+			"overwrite":{"type":"boolean","default":false}
 		},"required":["name"]}`,
 		func(_ context.Context, args map[string]any) map[string]any { return ImportTestPlan(args) })
 	return nil
