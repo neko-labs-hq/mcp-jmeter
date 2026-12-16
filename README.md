@@ -248,7 +248,7 @@ below — `go build -o bin/mcp-jmeter ./cmd/mcp-jmeter` (Windows:
 | Item | Status |
 |---|---|
 | Windows local runner | **Verified** — real E2E, process containment via Job Objects |
-| Linux local runner | **Supported** — compiles, orphan containment (`Pdeathsig` + process-group guardian) verified on WSL2 Linux; full JMeter E2E not yet run on native Linux |
+| Linux local runner | **Verified** — real JMeter 5.6.3 E2E verified in Ubuntu CI; orphan containment (`Pdeathsig` + process-group guardian) verified on Linux |
 | macOS local runner | Build-only — build target exists, no E2E run |
 | Linux worker (distributed) | **Verified containment** — `PR_SET_PDEATHSIG` + process-group guardian kills grandchildren on worker `SIGKILL` (verified on WSL2 Linux) |
 | Non-Linux POSIX worker (macOS/BSD) | **Not production-ready** — orphan containment not equivalent to Windows Job Objects / Linux `Pdeathsig` |
